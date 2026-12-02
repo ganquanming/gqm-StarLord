@@ -1,0 +1,44 @@
+.boss-hud { position: absolute; z-index: 3; left: 50%; top: 72px; width: min(460px, 62%); transform: translateX(-50%); padding: 11px 14px 12px; background: linear-gradient(100deg, #10141dd9, #25152dd9); border: 1px solid #d6a95f77; box-shadow: 0 12px 35px #0007, inset 0 0 30px #f3c76d0d; pointer-events: none; }
+.boss-hud::before, .boss-hud::after { content: ''; position: absolute; top: -1px; width: 28px; height: 2px; background: #f3c76d; }
+.boss-hud::before { left: -1px; } .boss-hud::after { right: -1px; }
+.boss-hud-head { display: flex; align-items: center; gap: 10px; color: #d8c9b0; font: 400 7px/1 var(--mono); letter-spacing: 1px; }
+.boss-hud-head > span { color: #d9aa62; white-space: nowrap; }
+.boss-hud-head > strong { flex: 1; color: #f1e1c2; font: 700 12px/1 var(--sans); letter-spacing: .5px; }
+.boss-hud-head > b { color: #ffd075; font: 700 8px/1 var(--mono); white-space: nowrap; }
+.boss-health { position: relative; height: 9px; margin-top: 10px; padding: 2px; border: 1px solid #d6a95f88; background: #080d13; overflow: hidden; }
+.boss-health > i { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #9c5bd3, #d77d55, #f0c96d); box-shadow: 0 0 14px #efb75f88; transition: width .18s ease; }
+.boss-hud[data-phase='2'] .boss-health > i { background: linear-gradient(90deg, #6854d8, #bf63d5, #ff8ab0); box-shadow: 0 0 14px #c274ff88; }
+.boss-hud[data-phase='3'] .boss-health > i { background: linear-gradient(90deg, #91265e, #e74f72, #ffb067); box-shadow: 0 0 16px #ff5c7a99; }
+.boss-hud.defeated { border-color: #8ab9af77; }
+.boss-hud.defeated .boss-health > i { width: 0 !important; }
+.boss-hud-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; color: #8f9b9c; font: 400 7px/1 var(--mono); letter-spacing: 1px; }
+.boss-gems { display: flex; gap: 5px; }
+.boss-gems i { display: block; width: 6px; height: 6px; transform: rotate(45deg); background: #65e8ff; box-shadow: 0 0 8px currentColor; animation: bossGem 1.8s ease-in-out infinite; }
+.boss-gems i:nth-child(2) { background: #f7d15f; animation-delay: -.3s; }
+.boss-gems i:nth-child(3) { background: #c274ff; animation-delay: -.6s; }
+.boss-gems i:nth-child(4) { background: #72ef9f; animation-delay: -.9s; }
+.boss-gems i:nth-child(5) { background: #ff875a; animation-delay: -1.2s; }
+.boss-gems i:nth-child(6) { background: #ff5f93; animation-delay: -1.5s; }
+.boss-hud[data-phase='3'] .boss-gems i { animation-duration: .7s; }
+.boss-announce { position: absolute; z-index: 4; left: 50%; top: 34%; width: min(520px, 84%); transform: translate(-50%, -50%); text-align: center; pointer-events: none; animation: bossIn .45s ease both; }
+.boss-announce::before { content: ''; position: absolute; left: 50%; top: 50%; width: 360px; height: 90px; transform: translate(-50%, -50%); background: radial-gradient(ellipse, #a65be344, transparent 70%); filter: blur(12px); }
+.boss-announce small { display: block; color: #e1b66f; font: 400 8px/1 var(--mono); letter-spacing: 3px; margin-bottom: 10px; }
+.boss-announce strong { display: block; color: #f4e7cf; font: italic 800 clamp(34px, 5vw, 60px)/.95 var(--display); text-shadow: 0 0 24px #e1995c88, 0 4px 18px #000; }
+.boss-announce span { display: block; margin-top: 10px; color: #a99f9b; font-size: 10px; letter-spacing: 2px; }
+.boss-announce[data-tone='phase'] small { color: #c274ff; }
+.boss-announce[data-tone='defeat'] small { color: #8ee9d1; }
+.game-stage.boss-active { box-shadow: inset 0 0 0 1px #d6a95f33; }
+.game-stage.boss-active::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; box-shadow: inset 0 0 90px #8b3f8a2b; }
+
+@keyframes bossGem { 50% { opacity: .45; transform: rotate(45deg) scale(.75); } }
+@keyframes bossIn { from { opacity: 0; transform: translate(-50%, -42%) scale(.94); } }
+
+@media (max-width: 680px) {
+  .boss-hud { top: 58px; width: calc(100% - 26px); padding: 9px 10px 10px; }
+  .boss-hud-head { gap: 6px; font-size: 6px; }
+  .boss-hud-head > strong { font-size: 10px; }
+  .boss-hud-head > b { font-size: 7px; }
+  .boss-announce { top: 36%; width: calc(100% - 30px); }
+  .boss-announce::before { width: 260px; }
+  .boss-announce strong { font-size: 34px; }
+}

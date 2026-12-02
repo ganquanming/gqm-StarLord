@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1015" />
+  <meta name="description" content="星爵非官方粉丝素材档案与浏览器飞行射击模拟器。收集银河灵感，亲自开启一段星际任务。" />
+  <title>MILANO ARCHIVE — 星爵银河档案</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01M17.3 5H6.7a5 5 0 0 0-4.9 4.1l-.7 4.1a4.6 4.6 0 0 0 8 3.8L10.5 15h3l1.4 2a4.6 4.6 0 0 0 8-3.8l-.7-4.1A5 5 0 0 0 17.3 5Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3Z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM16 9l5 5M21 9l-5 5"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M12 6v4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 14a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v7Z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="m9 17-5-5 5-5M4 12h11a5 5 0 0 1 5 5v2"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand" data-view-link="library" role="button" tabindex="0" aria-label="返回素材库">
+        <div class="brand-mark"><span>S</span><span>L</span></div>
+        <div><strong>MILANO</strong><small>银河档案计划</small></div>
+      </div>
+
+      <div class="side-label">船舱终端 / 01</div>
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-item active" data-view="library"><svg><use href="#i-grid"/></svg><span>素材打捞舱</span><b id="navAssetCount">09</b></button>
+        <button class="nav-item" data-view="favorites"><svg><use href="#i-heart"/></svg><span>我的收藏</span><b id="navFavoriteCount">00</b></button>
+        <button class="nav-item" data-view="game"><svg><use href="#i-game"/></svg><span>星爵模拟器</span><i class="nav-live"></i></button>
+        <button class="nav-item" data-view="forum"><svg><use href="#i-message"/></svg><span>银河论坛</span><b id="navForumCount">06</b></button>
+        <button class="nav-item" data-view="about"><svg><use href="#i-info"/></svg><span>关于档案</span></button>
+      </nav>
+
+      <div class="sidebar-mix">
+        <div class="mix-head"><span>NOW PLAYING</span><i></i></div>
+        <div class="tape-mini">
+          <div class="tape-reel"><span></span><span></span></div>
+          <div class="tape-lines"></div>
+        </div>
+        <strong>Deep Space Mix</strong>
+        <small>ORIGINAL SYNTH · SIDE A</small>
+        <button class="mix-control" id="mixButton" aria-label="播放原创合成器音乐"><svg><use href="#i-play"/></svg><span>播放磁带</span><div class="equalizer"><i></i><i></i><i></i><i></i></div></button>
+      </div>
+
+      <div class="system-status"><span><i></i> MILANO SYSTEM</span><small>ONLINE · 2026</small></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuButton" aria-label="打开菜单"><svg><use href="#i-menu"/></svg></button>
+        <div class="breadcrumb"><span>MILANO ARCHIVE</span><i>/</i><strong id="breadcrumbCurrent">素材打捞舱</strong></div>
+        <div class="top-actions">
+          <label class="global-search"><svg><use href="#i-search"/></svg><input id="searchInput" type="search" placeholder="搜索装备、场景、音乐…" autocomplete="off"/><kbd>⌘ K</kbd></label>
+          <button class="upload-button" id="uploadButton"><svg><use href="#i-upload"/></svg><span>上传素材</span></button>
+          <input type="file" id="fileInput" accept="image/*,audio/*,video/*" hidden />
+        </div>
+      </header>
+
+      <div class="view active" id="libraryView">
+        <section class="hero">
+          <div class="hero-grid"></div>
+          <div class="hero-copy">
+            <div class="eyebrow"><span>ARCHIVE 001</span><i></i> 银河最棒的 outlaw</div>
+            <h1>你好，<br/><em>银河系。</em><span class="hero-star">✦</span></h1>
+            <p>从一盘磁带，到一整片星河。<br/>收集彼得·奎尔的传奇装备，然后亲自成为星爵。</p>
+            <div class="hero-actions">
+              <button class="primary-button" data-view-link="game"><svg><use href="#i-play"/></svg>启动星爵模拟器<svg class="end-icon"><use href="#i-arrow"/></svg></button>
+              <button class="text-button" id="exploreButton">先逛逛素材<svg><use href="#i-arrow"/></svg></button>
+            </div>
+            <div class="hero-meta"><span><b id="heroAssetCount">09</b> 份精选档案</span><i></i><span><b>01</b> 个可玩任务</span><i></i><span>100% 粉丝热爱</span></div>
+          </div>
+          <div class="hero-visual" aria-label="原创星爵风格矢量插画">
+            <div class="planet-orbit orbit-one"></div><div class="planet-orbit orbit-two"></div>
+            <div class="hero-planet"></div>
+            <svg class="starlord-art" viewBox="0 0 520 570" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="jacket" x1="140" y1="250" x2="380" y2="520" gradientUnits="userSpaceOnUse"><stop stop-color="#9C493F"/><stop offset="1" stop-color="#482A31"/></linearGradient>
+                <linearGradient id="mask" x1="210" y1="80" x2="340" y2="230" gradientUnits="userSpaceOnUse"><stop stop-color="#B76152"/><stop offset="1" stop-color="#552E36"/></linearGradient>
+                <linearGradient id="gun" x1="370" y1="280" x2="480" y2="360" gradientUnits="userSpaceOnUse"><stop stop-color="#D8D8C7"/><stop offset="1" stop-color="#656C70"/></linearGradient>
+                <filter id="glow"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <path d="M178 257 119 293 72 451l45 17 77-139" fill="#6D3837"/>
+              <path d="m104 424-35 16-15 45 26 20 44-41" fill="#222B31"/>
+              <path d="m340 260 65 35 38-72 34 17-23 112-111 15" fill="#7E403B"/>
+              <path d="m431 230 7-37 27-6 17 48-23 22" fill="#242B31"/>
+              <path d="m441 198-3-38 21-11 39 13 2 23-31 16" fill="url(#gun)"/>
+              <path d="m452 154-4-31 16-8 17 10-3 31M481 161l9-24 14 2 4 30" stroke="#C6CABC" stroke-width="8"/>
+              <path d="m458 188 35 4M450 174l43 5" stroke="#F28B52" stroke-width="4"/>
+              <path d="M165 255c33-29 148-36 184 5l22 189-63 84-170-35-13-139 40-104Z" fill="url(#jacket)"/>
+              <path d="m218 248 42 19 43-23 29 183-58 79-67-78 11-180Z" fill="#202A32"/>
+              <path d="m221 254 39 26-25 53-38-71M300 252l-39 28 28 53 43-69" fill="#B86553"/>
+              <path d="m261 280-4 171M173 355l41 8M309 365l47-9" stroke="#D39172" stroke-width="3"/>
+              <path d="m167 413-16 93 61 17 22-76M328 421l15 99-59 15-23-86" fill="#252C33"/>
+              <path d="m159 498-11 42 71 6 1-27M337 500l10 40-68 6-2-26" fill="#111A21"/>
+              <path d="m204 194 3 62 52 28 55-31-5-63" fill="#B97962"/>
+              <path d="M184 103c14-64 130-77 154-4l-12 103-66 49-68-48-8-100Z" fill="url(#mask)"/>
+              <path d="m188 110 32-38 43-13 46 18 25 39-18-2-17-22-37 12-43-10-18 26-13-10Z" fill="#382A30"/>
+              <path d="m185 120 26-17 45 14-8 44-45 3-18-44ZM335 119l-27-17-43 15 9 44 43 2 18-44Z" fill="#252D33"/>
+              <path d="m205 123 28 7-8 17-24-2-7-15M313 122l-28 8 8 17 24-3 7-14" fill="#FF7049" filter="url(#glow)"/>
+              <path d="m249 166 11 32 19-1M229 207l30 15 35-16" stroke="#38272D" stroke-width="6"/>
+              <path d="m185 128-16 5 5 65 22 8M336 127l16 7-7 64-20 8" fill="#74716B"/>
+              <path d="M173 147h13v37h-11M348 147h-13v37h12" stroke="#E69863" stroke-width="4"/>
+              <path d="m224 248 34 29 38-28-8 31-30 19-29-18-5-33Z" fill="#3E3234"/>
+              <path d="m146 302-24 72M364 302l25 48" stroke="#D28B6C" stroke-width="3"/>
+              <circle cx="257" cy="362" r="12" stroke="#CCB27E" stroke-width="3"/><path d="m252 362 5-6 5 6-5 6-5-6Z" fill="#CCB27E"/>
+              <path d="m137 491-16 18 4 30 83 5 8-19-19-20M341 493l17 18-5 30-75 4-6-18 18-20" fill="#242A2E"/>
+            </svg>
+            <div class="hero-coordinate"><span>PETER QUILL</span><small>TERRA / 1988 → ∞</small></div>
+            <div class="hero-badge"><span>LEGENDARY</span><strong>OUTLAW</strong><small>STATUS: READY</small></div>
+            <span class="art-note">ORIGINAL FAN ART · N° 001</span>
+          </div>
+        </section>
+
+        <section class="archive-section" id="archiveSection">
+          <div class="section-heading">
+            <div><div class="section-kicker">COLLECT THE LEGEND</div><h2>素材打捞舱 <span id="resultCount">09</span></h2></div>
+            <p>装备、载具与宇宙碎片。<br/>把属于你的银河灵感收进口袋。</p>
+          </div>
+          <div class="filter-row">
+            <div class="filter-tabs" id="filterTabs" role="tablist">
+              <button class="active" data-category="全部">全部素材</button>
+              <button data-category="视觉">视觉艺术</button>
+              <button data-category="装备">装备载具</button>
+              <button data-category="音乐">音乐磁带</button>
+              <button data-category="档案">故事档案</button>
+            </div>
+            <button class="sort-button" id="sortButton">最新收录 <span>↓</span></button>
+          </div>
+          <div class="asset-grid" id="assetGrid"></div>
+          <div class="empty-state" id="emptyState" hidden><div class="empty-orbit">✦</div><h3>这片星域空空如也</h3><p>换个关键词，或者上传第一份属于你的素材。</p><button class="secondary-button" id="emptyReset">清除筛选</button></div>
+        </section>
+      </div>
+
+      <div class="view" id="favoritesView">
+        <section class="page-intro compact-intro">
+          <div><div class="eyebrow"><span>PERSONAL STASH</span><i></i> 你的私人储藏舱</div><h1>把热爱，<em>收藏起来。</em></h1><p>你标记过的每一份灵感，都会留在这里。</p></div>
+          <div class="intro-stat"><strong id="favoriteBigCount">00</strong><span>SAVED<br/>ARCHIVES</span></div>
+        </section>
+        <div class="asset-grid favorites-grid" id="favoritesGrid"></div>
+        <div class="empty-state favorite-empty" id="favoritesEmpty"><div class="empty-orbit">♡</div><h3>收藏舱还未装满</h3><p>点击素材右上角的心形，把喜欢的档案带回来。</p><button class="primary-button" data-view-link="library">去发现素材<svg><use href="#i-arrow"/></svg></button></div>
+      </div>
+
+      <div class="view" id="gameView">
+        <section class="game-heading">
+          <div><div class="eyebrow"><span>FLIGHT SIMULATOR</span><i></i> 实战任务 01</div><h1>别只是收藏传奇。<br/><em>成为传奇。</em></h1></div>
+          <div class="mission-label"><small>ACTIVE MISSION</small><strong> Knowhere 外围清剿 · 无限泰坦</strong><span><i></i> 威胁等级：极高</span></div>
+        </section>
+        <section class="game-console">
+          <div class="console-top"><div><i></i><span>MILANO COMBAT SYSTEM HD</span><b>v2.0.00</b></div><div><span id="gameStatusText">STANDBY</span><button class="console-icon" id="soundButton" aria-label="切换游戏声音"><svg><use href="#i-volume"/></svg></button><button class="console-icon" id="fullscreenButton" aria-label="全屏游戏"><svg><use href="#i-expand"/></svg></button></div></div>
+          <div class="game-stage" id="gameStage">
+            <canvas id="gameCanvas" width="1280" height="640" aria-label="高清星爵飞行射击与最终 Boss 游戏画布"></canvas>
+            <div class="game-hud" id="gameHud">
+              <div class="hud-left"><div class="hud-label"><span>QUILL / 生命值</span><b id="healthText">100</b></div><div class="hud-bar"><i id="healthBar"></i></div><div class="hud-label energy-label"><span>JET ENERGY</span><b id="energyText">100</b></div><div class="hud-bar energy"><i id="energyBar"></i></div></div>
+              <div class="hud-center"><small>SCORE</small><strong id="scoreText">000000</strong><span id="comboText"></span></div>
+              <div class="hud-right"><small>已清除目标</small><div><strong id="killsText">00</strong><span>/ 12</span></div></div>
+            </div>
+            <div class="boss-hud" id="bossHud" hidden data-phase="1" aria-label="最终 Boss 状态">
+              <div class="boss-hud-head"><span>FINAL BOSS · ORIGINAL FAN ART</span><strong>无限泰坦 / INFINITY TITAN</strong><b id="bossPhaseText">PHASE 01</b></div>
+              <div class="boss-health"><i id="bossHealthBar"></i></div>
+              <div class="boss-hud-foot"><div class="boss-gems" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><small>六宝石核心</small><span id="bossHealthText">100%</span></div>
+            </div>
+            <div class="boss-announce" id="bossAnnounce" hidden data-tone="start"><small id="bossAnnounceTag">FINAL BOSS · ORIGINAL FAN ART</small><strong id="bossAnnounceTitle">无限泰坦</strong><span id="bossAnnounceSubtitle">六颗宝石，已经开始发光</span></div>
+            <div class="game-overlay" id="gameStartOverlay">
+              <div class="overlay-reticle"></div><div class="mission-chip">MISSION 01 · FINAL BOSS</div>
+              <h2>准备好打出最后一枪了吗？</h2><p>清除 12 架掠夺者无人机，随后迎战最终 Boss「无限泰坦」。<br/>看清宝石蓄能预警，闪避光束，再打断它的三阶段攻势。</p>
+              <button class="primary-button start-game" id="startGameButton"><svg><use href="#i-play"/></svg>开始任务<span>ENTER</span></button>
+              <div class="quick-controls"><span><kbd>WASD</kbd> 移动</span><span><kbd>SPACE</kbd> 喷射</span><span><kbd>鼠标</kbd> 瞄准射击</span><span><kbd>SHIFT</kbd> 闪避</span></div>
+            </div>
+            <div class="game-overlay pause-overlay" id="pauseOverlay" hidden><div class="mission-chip">TAPE PAUSED</div><h2>先喘口气，星爵。</h2><p>银河会等你一小会儿。</p><button class="primary-button" id="resumeButton"><svg><use href="#i-play"/></svg>继续任务</button><button class="text-button" id="pauseRestartButton">重新开始</button></div>
+            <div class="game-overlay" id="gameEndOverlay" hidden><div class="mission-chip" id="endChip">MISSION COMPLETE</div><h2 id="endTitle">银河又欠你一次。</h2><p id="endDescription"></p><div class="end-stats"><div><strong id="endScore">0</strong><span>最终得分</span></div><div><strong id="endAccuracy">0%</strong><span>命中率</span></div><div><strong id="endTime">0:00</strong><span>任务用时</span></div></div><button class="primary-button" id="restartGameButton"><svg><use href="#i-restart"/></svg>再飞一次</button><button class="text-button" id="endLibraryButton">返回素材舱</button></div>
+            <div class="mobile-game-controls" id="mobileControls"><div class="mobile-dpad"><button data-key="KeyW">↑</button><div><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div></div><button class="mobile-jet" data-key="Space">JET</button><button class="mobile-fire" id="mobileFire">FIRE</button></div>
+          </div>
+          <div class="console-bottom"><div><span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移动</span></div><div><kbd>SPACE</kbd><span>喷射加速</span></div><div><svg><use href="#i-mouse"/></svg><span>瞄准 / 射击</span></div><div><kbd>SHIFT</kbd><span>闪避</span></div><button id="pauseButton"><svg><use href="#i-pause"/></svg><span>暂停</span><kbd>P</kbd></button></div>
+        </section>
+        <section class="mission-notes"><article><span>01 / OBJECTIVE</span><h3>清理无人机，迎战 Boss</h3><p>消灭 12 架无人机后，最终 Boss「无限泰坦」登场。连续命中会提高连击得分，受击则会中断连击。</p></article><article><span>02 / FLIGHT</span><h3>管理喷射能量</h3><p>按住空格向上喷射。能量会自动恢复，闪避可以短暂无敌。Boss 蓄能光束扫过前会先出现预警线，抓住时机躲开。</p></article><article><span>03 / FINAL BOSS</span><h3>三阶段无限攻势</h3><p>无限泰坦会依次使用宝石弹幕、陨石雨、蓄能光束与环形新星。它越到后期攻击越密，六颗宝石会同步过载。Boss 为原创致敬形象，参考无限手套与宝石设定，不使用官方图片或商标。</p></article></section>
+      </div>
+
+      <div class="view" id="forumView">
+        <section class="forum-hero">
+          <div>
+            <div class="eyebrow"><span>GALAXY FORUM</span><i></i> 写给星爵的银河回音</div>
+            <h1>把想对<em>星爵</em>说的话，<br/>留在这片星域。</h1>
+            <p>从一盘磁带、一个舞步，到那些不按计划行事的瞬间。这里盛放每一位银河旅人对彼得·奎尔的喜欢、吐槽和奇思妙想。</p>
+            <div class="forum-mode"><svg><use href="#i-info"/></svg><span>本地演示模式：评论保存在当前浏览器；接入云数据库后可让所有访客共享。</span></div>
+          </div>
+          <div class="forum-hero-stats">
+            <div><strong id="forumTotalCount">06</strong><span>银河评论</span></div>
+            <div><strong id="forumAverageRating">4.3</strong><span>平均好感度</span></div>
+            <div><strong id="forumTodayCount">06</strong><span>今日回音</span></div>
+          </div>
+        </section>
+
+        <section class="forum-shell">
+          <aside class="forum-composer">
+            <div class="composer-top"><div><div class="section-kicker">NEW TRANSMISSION</div><h2>发送你的评论</h2></div><div class="composer-badge"><svg><use href="#i-message"/></svg></div></div>
+            <form id="forumForm">
+              <label>你的银河呼号<input id="forumAuthor" maxlength="16" placeholder="例如：地球唱片员" autocomplete="off"/></label>
+              <label>评论方向<select id="forumTag"><option>角色魅力</option><option>名场面</option><option>装备与磁带</option><option>护卫队</option><option>善意吐槽</option><option>玩法建议</option></select></label>
+              <label>给星爵的好感度<div class="rating-picker" id="forumRatingPicker" role="group" aria-label="好感度"><button type="button" data-rating="1" class="active">★</button><button type="button" data-rating="2" class="active">★</button><button type="button" data-rating="3" class="active">★</button><button type="button" data-rating="4" class="active">★</button><button type="button" data-rating="5" class="active">★</button></div><input type="hidden" id="forumRating" value="5"/></label>
+              <label>对星爵说点什么<textarea id="forumText" maxlength="280" placeholder="最喜欢他的哪个瞬间？或者，有什么想吐槽的？" required></textarea><span class="forum-char-count" id="forumCharCount">0 / 280</span></label>
+              <button type="submit" class="primary-button"><svg><use href="#i-send"/></svg>发送评论<svg class="end-icon"><use href="#i-arrow"/></svg></button>
+            </form>
+            <div class="forum-rules"><strong>船舱公约</strong><br/>友善讨论，不剧透攻击，不发布个人信息。角色与作品名称归原权利方所有，这里只是粉丝的留言角落。</div>
+          </aside>
+
+          <div class="forum-stream">
+            <div class="forum-toolbar"><div><div class="section-kicker">COMMENTS FROM THE GALAXY</div><h2>星爵评论墙 <span id="forumResultCount">06</span></h2></div><button class="sort-button" id="forumSort">最新评论 <span>↓</span></button></div>
+            <div class="forum-filters" id="forumFilters" role="tablist"><button class="active" data-forum-filter="全部">全部回音</button><button data-forum-filter="角色魅力">角色魅力</button><button data-forum-filter="名场面">名场面</button><button data-forum-filter="装备与磁带">装备与磁带</button><button data-forum-filter="护卫队">护卫队</button><button data-forum-filter="善意吐槽">善意吐槽</button><button data-forum-filter="玩法建议">玩法建议</button></div>
+            <div class="comment-list" id="forumList"></div>
+            <div class="forum-empty" id="forumEmpty" hidden><div class="empty-orbit">✦</div><h3>这片星域还没有回音</h3><p>换个筛选条件，或者写下第一条对星爵的评论。</p><button class="secondary-button" id="forumReset">查看全部评论</button></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="view" id="aboutView">
+        <section class="about-hero"><div class="eyebrow"><span>ABOUT THE ARCHIVE</span><i></i> 一封写给银河的情书</div><h1>有些人收藏唱片。<br/><em>我们收藏整个银河。</em></h1><p>MILANO ARCHIVE 是一座由粉丝搭建的非官方数字船舱。这里的原创示意素材、互动档案和小游戏，都为了庆祝那个随身听不离身、舞步比枪法更出名的星际 outlaw。</p></section>
+        <section class="about-grid"><article><span>01</span><h3>收集灵感</h3><p>浏览原创矢量装备、场景和故事档案，下载到本地，或上传你自己的图片、音频与视频。上传内容只保存在当前浏览器。</p></article><article><span>02</span><h3>亲自出航</h3><p>打开模拟器，操控星爵移动、飞行、闪避和双枪射击。无需安装，键盘、鼠标和移动端触控都能游玩。</p></article><article><span>03</span><h3>尊重创作</h3><p>本项目为非商业粉丝作品，与 Marvel 或相关权利方无隶属关系。角色名称归原权利方所有；站内插画为原创示意，不提供官方影视或音乐文件。</p></article></section>
+        <section class="about-quote"><span>“</span><blockquote>也许我们拯救不了整个银河。<br/>但至少，可以让今天变得很棒。</blockquote><button class="primary-button" data-view-link="game">该去出航了<svg><use href="#i-arrow"/></svg></button></section>
+      </div>
+
+      <footer class="footer"><span>MILANO ARCHIVE © 2026</span><span>UNOFFICIAL FAN PROJECT · MADE FOR THE GALAXY</span><span>50% 星爵 · 50% 磁带 · 100% 热爱</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="assetModal" hidden>
+    <div class="asset-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close icon-button" id="modalClose" aria-label="关闭详情"><svg><use href="#i-close"/></svg></button><div class="modal-art" id="modalArt"></div><div class="modal-details"><div class="modal-type" id="modalType"></div><h2 id="modalTitle"></h2><p id="modalDescription"></p><div class="modal-tags" id="modalTags"></div><dl class="modal-specs" id="modalSpecs"></dl><div class="modal-actions"><button class="primary-button" id="downloadButton"><svg><use href="#i-download"/></svg>下载档案</button><button class="secondary-button" id="modalFavorite"><svg><use href="#i-heart"/></svg><span>收藏</span></button></div><small class="license-note">粉丝学习用途 · 原创示意素材 · 禁止冒充官方资源</small></div></div>
+  </div>
+
+  <div class="upload-modal-backdrop" id="uploadModal" hidden>
+    <form class="upload-modal" id="uploadForm" role="dialog" aria-modal="true" aria-labelledby="uploadTitle"><button type="button" class="modal-close icon-button" id="uploadClose" aria-label="关闭上传"><svg><use href="#i-close"/></svg></button><div class="section-kicker">NEW SALVAGE</div><h2 id="uploadTitle">把新发现带回船舱</h2><p>上传你的图片、音频或视频。文件仅保存在当前浏览器中，不会发送到服务器。</p><label class="drop-zone" id="dropZone"><input type="file" id="dropFileInput" accept="image/*,audio/*,video/*" hidden/><svg><use href="#i-upload"/></svg><strong>拖放文件到这里，或点击选择</strong><span>支持图片 / 音频 / 视频 · 最大 2 MB</span><small id="selectedFileName"></small></label><div class="form-row"><label>素材名称<input id="uploadName" required maxlength="30" placeholder="例如：我的米兰诺号摄影"/></label><label>素材分类<select id="uploadCategory"><option>视觉</option><option>装备</option><option>音乐</option><option>档案</option></select></label></div><div class="upload-form-actions"><button type="button" class="text-button" id="uploadCancel">取消</button><button type="submit" class="primary-button"><svg><use href="#i-upload"/></svg>收入素材舱</button></div></form>
+  </div>
+
+  <div class="forum-modal-backdrop" id="commentModal" hidden>
+    <div class="forum-modal" role="dialog" aria-modal="true" aria-labelledby="commentModalTitle"><button class="modal-close icon-button" id="commentModalClose" aria-label="关闭讨论"><svg><use href="#i-close"/></svg></button><div class="section-kicker">GALAXY THREAD</div><h2 id="commentModalTitle" class="visually-hidden">评论讨论</h2><div id="commentModalContent"></div></div>
+  </div>
+
+  <div class="toast" id="toast" role="status"><svg><use href="#i-check"/></svg><span></span></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

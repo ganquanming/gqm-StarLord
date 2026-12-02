@@ -1,0 +1,12 @@
+{
+  "name": "milano-archive",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "星爵非官方粉丝素材库与 Canvas 飞行射击模拟器",
+  "scripts": {
+    "dev": "python -m http.server 4173",
+    "start": "python -m http.server 4173",
+    "build": "node -e \"console.log('Static site: no build required')\""
+  }
+}

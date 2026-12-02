@@ -1,0 +1,19 @@
+# CodeBuddy / IDE 本地项目数据（请勿删除，仅不纳入版本控制）
+.codebuddy/
+
+# 由源码生成的部署产物（dist 与 ZIP 内容一致，可随时重建）
+dist/
+*.zip
+
+# 本地作业文档与个人资料
+*.docx
+
+# Cloudflare 部署用临时脚本与浏览器配置
+.cf-*
+.cf-profile/
+
+# 依赖、日志与系统文件
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
