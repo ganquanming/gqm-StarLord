@@ -379,20 +379,44 @@ export function drawBoss(ctx, boss, time) {
   ctx.fillStyle = '#a878b7'; ctx.beginPath(); ctx.ellipse(73, -12, 14, 35, -.35, 0, TWO_PI); ctx.fill();
 
   const gauntletX = -102, gauntletY = -18;
+  const chargeGlow = 1 + (boss.phase - 1) * .18 + Math.sin(time * (3 + boss.phase)) * .08;
   ctx.save(); ctx.translate(gauntletX, gauntletY); ctx.rotate(-.16 + Math.sin(time * 1.5) * .04);
-  ctx.fillStyle = '#5f3f78'; ctx.strokeStyle = '#d9ae59'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.roundRect(-34, -34, 58, 70, 12); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#c99a4f';
-  for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.roundRect(-27 + i * 14, 27, 10, 21, 4); ctx.fill(); }
+  const metal = ctx.createLinearGradient(-36, -36, 26, 38);
+  metal.addColorStop(0, '#e7c985'); metal.addColorStop(.34, '#9c7142'); metal.addColorStop(.68, '#4b3527'); metal.addColorStop(1, '#c69d58');
+  ctx.fillStyle = '#392a44'; ctx.strokeStyle = '#f0d28e'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.roundRect(-36, -36, 60, 72, 14); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = metal; ctx.beginPath(); ctx.roundRect(-32, -32, 52, 64, 11); ctx.fill();
+  ctx.strokeStyle = '#ffe9ab55'; ctx.lineWidth = 1;
+  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-30, -18 + i * 20); ctx.lineTo(18, -18 + i * 20); ctx.stroke(); }
+  ctx.fillStyle = '#f5dc9a';
+  [[-27, -27], [16, -27], [-27, 27], [16, 27]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TWO_PI); ctx.fill(); });
+  for (let i = 0; i < 4; i++) {
+    const h = 22 - Math.abs(i - 1.5) * 2;
+    ctx.fillStyle = metal; ctx.strokeStyle = '#5a402c'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(-28 + i * 13.5, 31, 10.5, h, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2c2031'; ctx.fillRect(-27 + i * 13.5, 31 + h - 4, 8, 3);
+  }
+  ctx.fillStyle = '#755239'; polygon(ctx, [[-24, -14], [14, -16], [18, 12], [-20, 14]]); ctx.fill();
+  ctx.strokeStyle = '#f4d891'; ctx.lineWidth = 1.2; ctx.stroke();
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const gemPositions = [[-22, -21], [0, -25], [20, -18], [-18, 1], [5, 2], [20, 8]];
   gemPositions.forEach(([x, y], i) => {
-    const glow = ctx.createRadialGradient(x, y, 1, x, y, 13);
-    glow.addColorStop(0, '#ffffff'); glow.addColorStop(.3, GEM_COLORS[i]); glow.addColorStop(1, `${GEM_COLORS[i]}00`);
-    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, 13, 0, TWO_PI); ctx.fill();
-    ctx.fillStyle = GEM_COLORS[i]; ctx.shadowColor = GEM_COLORS[i]; ctx.shadowBlur = 12;
-    polygon(ctx, [[x, y - 7], [x + 6, y], [x, y + 7], [x - 6, y]]); ctx.fill();
+    const color = GEM_COLORS[i];
+    const radius = 16 * chargeGlow;
+    const glow = ctx.createRadialGradient(x, y, 1, x, y, radius);
+    glow.addColorStop(0, '#ffffff'); glow.addColorStop(.28, color); glow.addColorStop(1, `${color}00`);
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, radius, 0, TWO_PI); ctx.fill();
+    ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 14 * chargeGlow;
+    polygon(ctx, [[x, y - 8], [x + 7, y - 1], [x, y + 8], [x - 7, y - 1]]); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#ffffffcc'; polygon(ctx, [[x, y - 6], [x + 4, y - 1], [x, y - 2], [x - 4, y - 1]]); ctx.fill();
+    ctx.strokeStyle = `${color}cc`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, y - 8); ctx.lineTo(x, y + 8); ctx.moveTo(x - 7, y - 1); ctx.lineTo(x + 7, y - 1); ctx.stroke();
   });
+  if (boss.phase >= 2) {
+    ctx.strokeStyle = `${phaseColor}99`; ctx.lineWidth = 1.2;
+    ctx.beginPath(); gemPositions.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.stroke();
+  }
   ctx.restore();
   ctx.restore();
   ctx.restore();
@@ -416,6 +440,37 @@ export function drawParticles(ctx, particles, time) {
   }
   ctx.restore();
   ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+}
+
+export function drawSkillFx(ctx, game, time) {
+  const p = game.player;
+  if (!p) return;
+  if (p.shieldTimer > 0) {
+    const alpha = clamp(p.shieldTimer / .5, 0, 1);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha;
+    const r = 42 + Math.sin(time * 10) * 3;
+    const glow = ctx.createRadialGradient(p.x, p.y, 26, p.x, p.y, r + 12);
+    glow.addColorStop(0, '#8fd8ff00'); glow.addColorStop(.7, '#8fd8ff33'); glow.addColorStop(1, '#8fd8ff00');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(p.x, p.y, r + 12, 0, TWO_PI); ctx.fill();
+    ctx.strokeStyle = '#9de6ff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TWO_PI); ctx.stroke();
+    ctx.strokeStyle = '#ffffff88'; ctx.lineWidth = 1;
+    for (let i = 0; i < 6; i++) {
+      const a = time * 2 + i * TWO_PI / 6;
+      ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, 2.5, 0, TWO_PI); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  for (const blast of game.blasts || []) {
+    const alpha = clamp(blast.life / blast.maxLife, 0, 1);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#8fd8ff'; ctx.lineWidth = 3 + alpha * 4;
+    ctx.shadowColor = '#8fd8ff'; ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.arc(blast.x, blast.y, blast.radius, 0, TWO_PI); ctx.stroke();
+    ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(blast.x, blast.y, blast.radius * .78, 0, TWO_PI); ctx.stroke();
+    ctx.restore();
+  }
 }
 
 export function drawScreenFx(ctx, time, bossPhase = 0) {

@@ -1,5 +1,5 @@
 import { MilanoGame } from './game.js';
-import { createVisuals, configureHiDPI, advanceVisuals, drawBackdrop, drawBullet, drawEnemyBullet, drawPlayer, drawDrone, drawBoss, drawBossBeam, drawParticles, drawScreenFx } from './game-fx.js';
+import { createVisuals, configureHiDPI, advanceVisuals, drawBackdrop, drawBullet, drawEnemyBullet, drawPlayer, drawDrone, drawBoss, drawBossBeam, drawParticles, drawScreenFx, drawSkillFx } from './game-fx.js';
 import { initBossState, startBoss, updateBoss, hitBoss, bossPayload } from './game-boss.js';
 
 const W = 1280;
@@ -35,6 +35,7 @@ export class MilanoGameEnhanced extends MilanoGame {
     if (name === 'beam') this.tone(115, .6, 'sawtooth', .035, 190);
     if (name === 'bossHit') this.tone(150, .07, 'square', .02, -45);
     if (name === 'shield') this.tone(620, .07, 'sine', .018, -180);
+    if (name === 'blast') { this.tone(90, .35, 'sawtooth', .035, 240); this.tone(440, .22, 'triangle', .02, -260); }
     if (name === 'victory') [220, 330, 440, 660, 880].forEach((note, i) => setTimeout(() => this.tone(note, .28, 'triangle', .03, 60), i * 100));
   }
 
@@ -57,6 +58,16 @@ export class MilanoGameEnhanced extends MilanoGame {
     super.fire();
     const bullet = this.bullets[before];
     if (bullet) { bullet.damage = 18; bullet.kind = 'plasma'; }
+  }
+
+  novaBlast() {
+    const used = this.status === 'running' && this.player.energy >= 30 && this.player.blastCooldown <= 0;
+    super.novaBlast();
+    if (!used || !this.boss || this.boss.dead || !this.bossActive) return;
+    if (Math.hypot(this.player.x - this.boss.x, this.player.y - this.boss.y) < 270) {
+      hitBoss(this, { x: this.boss.x - 30, y: this.boss.y, damage: 45, radius: 8, kind: 'nova' });
+      this.explode(this.boss.x - 40, this.boss.y, '#8fd8ff', 14);
+    }
   }
 
   particle(x, y, color, size, vx, vy, life, shape = 'spark') {
@@ -110,6 +121,9 @@ export class MilanoGameEnhanced extends MilanoGame {
       status: this.status,
       bossActive: this.bossActive,
       bossDefeated: this.bossDefeated,
+      blastCooldown: this.player.blastCooldown,
+      shieldTimer: this.player.shieldTimer,
+      shieldCooldown: this.player.shieldCooldown,
       boss: bossPayload(this)
     });
   }
@@ -140,7 +154,7 @@ export class MilanoGameEnhanced extends MilanoGame {
     drawPlayer(ctx, this.player, time, {
       pointer: this.pointer,
       status: this.status,
-      invulnerable: this.player.invulnerable,
+      invulnerable: this.player.shieldTimer > 0 ? 0 : this.player.invulnerable,
       jetting: (this.keys.has('Space') && this.player.energy > 0 && this.status === 'running') || this.status === 'idle'
     });
     for (const bullet of this.bullets) drawBullet(ctx, bullet, time);
@@ -184,8 +198,13 @@ export class MilanoGameEnhanced extends MilanoGame {
       ctx.textAlign = 'left';
       ctx.fillStyle = this.player.dashCooldown > 0 ? '#91a5a4' : '#b9d7c7';
       ctx.fillText(this.player.dashCooldown > 0 ? `DASH ${this.player.dashCooldown.toFixed(1)}s` : 'DASH READY', 25, H - 24);
+      ctx.fillStyle = this.player.blastCooldown > 0 ? '#91a5a4' : '#8fd8ff';
+      ctx.fillText(this.player.blastCooldown > 0 ? `Q NOVA ${this.player.blastCooldown.toFixed(1)}s` : 'Q NOVA READY', 25, H - 38);
+      ctx.fillStyle = this.player.shieldCooldown > 0 ? '#91a5a4' : '#8fd8ff';
+      ctx.fillText(this.player.shieldTimer > 0 ? `E SHIELD ${this.player.shieldTimer.toFixed(1)}s` : this.player.shieldCooldown > 0 ? `E SHIELD ${this.player.shieldCooldown.toFixed(1)}s` : 'E SHIELD READY', 25, H - 52);
     }
 
+    drawSkillFx(ctx, this, time);
     drawScreenFx(ctx, time, bossPhase);
     ctx.restore();
   }

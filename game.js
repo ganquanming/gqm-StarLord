@@ -26,9 +26,10 @@ export class MilanoGame {
   }
 
   resetState() {
-    this.player = { x: 215, y: 330, vx: 0, vy: 0, health: 100, energy: 100, fireCooldown: 0, dashCooldown: 0, invulnerable: 0, gunSide: 1 };
+    this.player = { x: 215, y: 330, vx: 0, vy: 0, health: 100, energy: 100, fireCooldown: 0, dashCooldown: 0, invulnerable: 0, gunSide: 1, blastCooldown: 0, shieldTimer: 0, shieldCooldown: 0 };
     this.bullets = [];
     this.enemyBullets = [];
+    this.blasts = [];
     this.enemies = [];
     this.particles = [];
     this.floaters = [];
@@ -51,6 +52,8 @@ export class MilanoGame {
       if (event.code === 'Enter' && ['idle', 'won', 'lost'].includes(this.status)) this.start();
       if (event.code === 'KeyP' && !event.repeat) this.togglePause();
       if ((event.code === 'ShiftLeft' || event.code === 'ShiftRight') && !event.repeat) this.dash();
+      if (event.code === 'KeyQ' && !event.repeat) this.novaBlast();
+      if (event.code === 'KeyE' && !event.repeat) this.starShield();
     });
     window.addEventListener('keyup', event => this.keys.delete(event.code));
     window.addEventListener('blur', () => { this.keys.clear(); this.pointer.down = false; if (this.status === 'running') this.togglePause(); });
@@ -160,6 +163,47 @@ export class MilanoGame {
     this.sfx('dash');
   }
 
+  novaBlast() {
+    const p = this.player;
+    if (this.status !== 'running' || p.blastCooldown > 0 || p.energy < 30) return;
+    p.energy -= 30;
+    p.blastCooldown = 8;
+    p.invulnerable = Math.max(p.invulnerable, .3);
+    this.blasts.push({ x: p.x, y: p.y, radius: 18, life: .55, maxLife: .55 });
+    this.shake = 9;
+    this.sfx('blast');
+    for (let i = this.enemies.length - 1; i >= 0; i--) {
+      const enemy = this.enemies[i];
+      if (distance(p, enemy) > 250) continue;
+      enemy.hp -= 2;
+      enemy.hitFlash = .14;
+      this.hits++;
+      this.explode(enemy.x, enemy.y, '#ffd08a', 8);
+      if (enemy.hp <= 0) {
+        this.enemies.splice(i, 1);
+        this.kills++;
+        this.combo = Math.min(9, this.combo + 1);
+        this.comboTimer = 3.2;
+        this.score += 90 * Math.max(1, this.combo);
+        this.explode(enemy.x, enemy.y, '#e77a51', 18);
+        if (this.kills >= 12) this.finish(true);
+      }
+    }
+    this.enemyBullets = this.enemyBullets.filter(bullet => distance(p, bullet) > 250);
+    this.addFloater(p.x, p.y - 48, 'NOVA BLAST', '#8fd8ff');
+  }
+
+  starShield() {
+    const p = this.player;
+    if (this.status !== 'running' || p.shieldCooldown > 0 || p.energy < 22) return;
+    p.energy -= 22;
+    p.shieldTimer = 3.2;
+    p.shieldCooldown = 12;
+    p.invulnerable = Math.max(p.invulnerable, p.shieldTimer);
+    this.sfx('shield');
+    this.addFloater(p.x, p.y - 48, 'STAR SHIELD', '#8fd8ff');
+  }
+
   fire() {
     const p = this.player;
     if (p.fireCooldown > 0) return;
@@ -206,7 +250,12 @@ export class MilanoGame {
     this.elapsed += dt;
     p.fireCooldown = Math.max(0, p.fireCooldown - dt);
     p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+    p.blastCooldown = Math.max(0, p.blastCooldown - dt);
+    p.shieldCooldown = Math.max(0, p.shieldCooldown - dt);
+    p.shieldTimer = Math.max(0, p.shieldTimer - dt);
     p.invulnerable = Math.max(0, p.invulnerable - dt);
+    for (const blast of this.blasts) { blast.life -= dt; blast.radius = 18 + (1 - blast.life / blast.maxLife) * 250; }
+    this.blasts = this.blasts.filter(blast => blast.life > 0);
     this.shake = Math.max(0, this.shake - dt * 20);
     this.comboTimer -= dt;
     if (this.comboTimer <= 0) this.combo = 0;
@@ -303,9 +352,23 @@ export class MilanoGame {
     for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
       const bullet = this.enemyBullets[i];
       let remove = bullet.life <= 0 || bullet.x < -20 || bullet.x > W + 20 || bullet.y < 40 || bullet.y > H;
-      if (distance(bullet, p) < (bullet.radius || 5) + 20 && p.invulnerable <= 0) {
-        remove = true;
-        this.damage(bullet.damage || 12);
+      if (!remove && distance(bullet, p) < (bullet.radius || 5) + 38) {
+        if (p.shieldTimer > 0) {
+          const direction = Math.sign(bullet.vx) || 1;
+          bullet.vx = direction * Math.abs(bullet.vx) * 1.2;
+          bullet.vy *= -1;
+          bullet.x = p.x + direction * 40;
+          bullet.damage = 22;
+          bullet.kind = 'reflected';
+          bullet.life = 2;
+          this.bullets.push(bullet);
+          this.explode(bullet.x, bullet.y, '#8fd8ff', 6);
+          this.sfx('shield');
+          remove = true;
+        } else if (p.invulnerable <= 0) {
+          remove = true;
+          this.damage(bullet.damage || 12);
+        }
       }
       if (remove) this.enemyBullets.splice(i, 1);
     }

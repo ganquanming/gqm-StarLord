@@ -35,7 +35,40 @@
     <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 14a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v7Z"/></symbol>
     <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13 22 2"/></symbol>
     <symbol id="i-reply" viewBox="0 0 24 24"><path d="m9 17-5-5 5-5M4 12h11a5 5 0 0 1 5 5v2"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="m6 5 10 7-10 7V5ZM18 5v14"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3ZM20 16a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7-2.6"/></symbol>
   </svg>
+
+  <div class="cosmos-layer" aria-hidden="true">
+    <div class="galaxy-band galaxy-band-a"></div>
+    <div class="galaxy-band galaxy-band-b"></div>
+    <div class="galaxy-core"></div>
+    <div class="gamora-projection">
+      <svg viewBox="0 0 300 620" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gamoraFill" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#1f8f70" stop-opacity=".85"/>
+            <stop offset=".55" stop-color="#0d4d47" stop-opacity=".5"/>
+            <stop offset="1" stop-color="#062b33" stop-opacity=".08"/>
+          </linearGradient>
+          <linearGradient id="gamoraEdge" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8fffd8"/>
+            <stop offset="1" stop-color="#1c8f7a" stop-opacity=".15"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="160" cy="270" rx="118" ry="212" fill="#1d8f7033"/>
+        <path d="M178 62 C120 60 78 108 74 176 C70 220 54 250 48 300 C40 362 58 430 40 492 C32 520 24 548 18 572" fill="none" stroke="url(#gamoraEdge)" stroke-width="2" opacity=".7"/>
+        <path d="M198 74 C244 118 252 190 236 262 C224 320 244 390 228 456 C216 506 226 548 238 580" fill="none" stroke="url(#gamoraEdge)" stroke-width="2" opacity=".5"/>
+        <path d="M178 68 C140 72 118 98 112 132 C108 154 98 168 82 184 C74 192 78 200 90 204 L106 210 C104 222 102 232 108 242 L120 252 C118 266 124 282 136 292 L150 302 C160 320 176 330 202 340 C232 352 252 372 264 400" fill="url(#gamoraFill)" stroke="url(#gamoraEdge)" stroke-width="2.2"/>
+        <path d="M116 140 C130 134 146 136 156 143" fill="none" stroke="#2b8d78" stroke-width="3" opacity=".8"/>
+        <path d="M118 152 C128 146 142 146 152 153" fill="none" stroke="#b9ffe9" stroke-width="2" opacity=".85"/>
+        <path d="M170 76 C150 120 152 180 148 230 C144 286 158 340 150 400" fill="none" stroke="#7ff0cd" stroke-width="1.2" opacity=".35"/>
+      </svg>
+      <span>GAMORA · SIDE PROJECTION</span>
+    </div>
+  </div>
 
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
@@ -59,9 +92,19 @@
           <div class="tape-reel"><span></span><span></span></div>
           <div class="tape-lines"></div>
         </div>
-        <strong>Deep Space Mix</strong>
-        <small>ORIGINAL SYNTH · SIDE A</small>
-        <button class="mix-control" id="mixButton" aria-label="播放原创合成器音乐"><svg><use href="#i-play"/></svg><span>播放磁带</span><div class="equalizer"><i></i><i></i><i></i><i></i></div></button>
+        <strong id="mixTrackName">Deep Space Mix</strong>
+        <small id="mixTrackMeta">ORIGINAL SYNTH · SIDE A</small>
+        <div class="mix-actions">
+          <button class="mix-control" id="mixButton" aria-label="播放磁带"><svg><use href="#i-play"/></svg><span>播放磁带</span><div class="equalizer"><i></i><i></i><i></i><i></i></div></button>
+          <div class="mix-tools">
+            <button class="mix-icon" id="mixNextButton" aria-label="下一首" title="下一首（仅创建者）" disabled><svg><use href="#i-skip"/></svg></button>
+            <button class="mix-icon" id="mixUploadButton" aria-label="添加音频" title="添加本地音频"><svg><use href="#i-music"/></svg></button>
+            <button class="mix-icon" id="mixOwnerButton" aria-label="解锁切歌" title="解锁切歌"><svg><use href="#i-lock"/></svg></button>
+          </div>
+        </div>
+        <div class="mix-lock" id="mixLockHint">切歌仅限创建者 · 点击锁形图标在本机解锁</div>
+        <input type="file" id="mixAudioInput" accept="audio/*" multiple hidden />
+        <audio id="mixAudio" preload="metadata"></audio>
       </div>
 
       <div class="system-status"><span><i></i> MILANO SYSTEM</span><small>ONLINE · 2026</small></div>
@@ -186,15 +229,15 @@
               <div class="overlay-reticle"></div><div class="mission-chip">MISSION 01 · FINAL BOSS</div>
               <h2>准备好打出最后一枪了吗？</h2><p>清除 12 架掠夺者无人机，随后迎战最终 Boss「无限泰坦」。<br/>看清宝石蓄能预警，闪避光束，再打断它的三阶段攻势。</p>
               <button class="primary-button start-game" id="startGameButton"><svg><use href="#i-play"/></svg>开始任务<span>ENTER</span></button>
-              <div class="quick-controls"><span><kbd>WASD</kbd> 移动</span><span><kbd>SPACE</kbd> 喷射</span><span><kbd>鼠标</kbd> 瞄准射击</span><span><kbd>SHIFT</kbd> 闪避</span></div>
+              <div class="quick-controls"><span><kbd>WASD</kbd> 移动</span><span><kbd>SPACE</kbd> 喷射</span><span><kbd>鼠标</kbd> 瞄准射击</span><span><kbd>SHIFT</kbd> 闪避</span><span><kbd>Q</kbd> 星芒爆破</span><span><kbd>E</kbd> 星盾反射</span></div>
             </div>
             <div class="game-overlay pause-overlay" id="pauseOverlay" hidden><div class="mission-chip">TAPE PAUSED</div><h2>先喘口气，星爵。</h2><p>银河会等你一小会儿。</p><button class="primary-button" id="resumeButton"><svg><use href="#i-play"/></svg>继续任务</button><button class="text-button" id="pauseRestartButton">重新开始</button></div>
             <div class="game-overlay" id="gameEndOverlay" hidden><div class="mission-chip" id="endChip">MISSION COMPLETE</div><h2 id="endTitle">银河又欠你一次。</h2><p id="endDescription"></p><div class="end-stats"><div><strong id="endScore">0</strong><span>最终得分</span></div><div><strong id="endAccuracy">0%</strong><span>命中率</span></div><div><strong id="endTime">0:00</strong><span>任务用时</span></div></div><button class="primary-button" id="restartGameButton"><svg><use href="#i-restart"/></svg>再飞一次</button><button class="text-button" id="endLibraryButton">返回素材舱</button></div>
             <div class="mobile-game-controls" id="mobileControls"><div class="mobile-dpad"><button data-key="KeyW">↑</button><div><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div></div><button class="mobile-jet" data-key="Space">JET</button><button class="mobile-fire" id="mobileFire">FIRE</button></div>
           </div>
-          <div class="console-bottom"><div><span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移动</span></div><div><kbd>SPACE</kbd><span>喷射加速</span></div><div><svg><use href="#i-mouse"/></svg><span>瞄准 / 射击</span></div><div><kbd>SHIFT</kbd><span>闪避</span></div><button id="pauseButton"><svg><use href="#i-pause"/></svg><span>暂停</span><kbd>P</kbd></button></div>
+          <div class="console-bottom"><div><span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移动</span></div><div><kbd>SPACE</kbd><span>喷射加速</span></div><div><svg><use href="#i-mouse"/></svg><span>瞄准 / 射击</span></div><div><kbd>SHIFT</kbd><span>闪避</span></div><div><kbd>Q</kbd><span>星芒爆破</span></div><div><kbd>E</kbd><span>星盾反射</span></div><button id="pauseButton"><svg><use href="#i-pause"/></svg><span>暂停</span><kbd>P</kbd></button></div>
         </section>
-        <section class="mission-notes"><article><span>01 / OBJECTIVE</span><h3>清理无人机，迎战 Boss</h3><p>消灭 12 架无人机后，最终 Boss「无限泰坦」登场。连续命中会提高连击得分，受击则会中断连击。</p></article><article><span>02 / FLIGHT</span><h3>管理喷射能量</h3><p>按住空格向上喷射。能量会自动恢复，闪避可以短暂无敌。Boss 蓄能光束扫过前会先出现预警线，抓住时机躲开。</p></article><article><span>03 / FINAL BOSS</span><h3>三阶段无限攻势</h3><p>无限泰坦会依次使用宝石弹幕、陨石雨、蓄能光束与环形新星。它越到后期攻击越密，六颗宝石会同步过载。Boss 为原创致敬形象，参考无限手套与宝石设定，不使用官方图片或商标。</p></article></section>
+        <section class="mission-notes"><article><span>01 / OBJECTIVE</span><h3>清理无人机，迎战 Boss</h3><p>消灭 12 架无人机后，最终 Boss「无限泰坦」登场。连续命中会提高连击得分，受击则会中断连击。</p></article><article><span>02 / FLIGHT</span><h3>管理喷射能量与双技能</h3><p>按住空格向上喷射。按 Q 释放星芒爆破，清除近身弹幕并伤害周围敌人；按 E 展开星盾，短时无敌并反射敌方子弹。两者都消耗喷射能量，Boss 蓄能光束扫过前会先出现预警线。</p></article><article><span>03 / FINAL BOSS</span><h3>三阶段无限攻势</h3><p>无限泰坦会依次使用宝石弹幕、陨石雨、蓄能光束与环形新星。它越到后期攻击越密，六颗宝石会同步过载。Boss 为原创致敬形象，参考无限手套与宝石设定，不使用官方图片或商标。</p></article></section>
       </div>
 
       <div class="view" id="forumView">

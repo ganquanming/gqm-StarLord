@@ -37,7 +37,40 @@ button svg, label svg { width: 19px; height: 19px; fill: none; stroke: currentCo
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: #344048; border-radius: 10px; }
 
-.app-shell { min-height: 100vh; }
+.app-shell { min-height: 100vh; position: relative; z-index: 1; }
+
+/* 十秒循环的银河光带 */
+.cosmos-layer { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.galaxy-band, .galaxy-core { position: absolute; will-change: transform, opacity; }
+.galaxy-band { inset: -35%; filter: blur(46px); animation: galaxyOrbit 10s ease-in-out infinite; }
+.galaxy-band-a { background: radial-gradient(ellipse at 38% 42%, #3d78a655 0%, #6b4b9a3a 34%, transparent 66%); }
+.galaxy-band-b { background: radial-gradient(ellipse at 68% 58%, #a9683d44 0%, #3d6d9c33 38%, transparent 70%); animation-delay: -5s; }
+.galaxy-core { inset: 18% 22%; background: radial-gradient(circle at 50% 50%, #8ab9ff12 0%, transparent 62%); filter: blur(30px); animation: galaxyPulse 10s ease-in-out infinite; }
+@keyframes galaxyOrbit {
+  0%, 100% { transform: translate3d(-5%, 1%, 0) rotate(-5deg) scale(1); opacity: .42; }
+  50% { transform: translate3d(7%, -3%, 0) rotate(4deg) scale(1.16); opacity: .85; }
+}
+@keyframes galaxyPulse {
+  0%, 100% { opacity: .28; transform: scale(.96); }
+  50% { opacity: .68; transform: scale(1.08); }
+}
+
+/* 右侧每二十秒出现一次的卡魔拉侧影投影 */
+.gamora-projection { position: absolute; right: clamp(8px, 6vw, 130px); top: 13vh; width: clamp(150px, 21vw, 300px); opacity: 0; animation: gamoraReveal 20s ease-in-out infinite; filter: drop-shadow(0 0 26px #1fbf9955); }
+.gamora-projection svg { display: block; width: 100%; height: auto; }
+.gamora-projection span { display: block; margin-top: 4px; text-align: center; font: 400 8px/1 var(--mono); letter-spacing: 2px; color: #6fe3c077; }
+@keyframes gamoraReveal {
+  0%, 3% { opacity: 0; transform: translate3d(36px, 6px, 0) scale(.97); }
+  8%, 20% { opacity: .44; transform: translate3d(0, 0, 0) scale(1); }
+  27%, 100% { opacity: 0; transform: translate3d(-16px, -6px, 0) scale(1.03); }
+}
+@media (max-width: 760px) {
+  .gamora-projection { width: 140px; right: -34px; top: 24vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .galaxy-band, .galaxy-core { animation: none; opacity: .5; }
+  .gamora-projection { animation: none; opacity: .2; }
+}
 .sidebar { width: var(--sidebar); height: 100vh; position: fixed; inset: 0 auto 0 0; z-index: 40; background: #0e161c; border-right: 1px solid #273139; display: flex; flex-direction: column; padding: 29px 20px 22px; }
 .brand { display: flex; align-items: center; gap: 12px; padding: 0 4px 31px; cursor: pointer; }
 .brand-mark { width: 43px; height: 43px; border: 2px solid var(--orange); display: grid; grid-template-columns: 1fr 1fr; align-items: center; transform: rotate(-4deg); position: relative; color: var(--orange); font-family: var(--display); font-weight: 800; font-size: 23px; line-height: 1; padding: 4px; }
@@ -69,8 +102,16 @@ button svg, label svg { width: 19px; height: 19px; fill: none; stroke: currentCo
 .tape-lines { width: 50%; height: 2px; background: #a15b42; margin-top: 7px; box-shadow: 0 5px #a15b42; }
 .sidebar-mix > strong { display: block; font: 600 15px/1.2 var(--display); letter-spacing: .6px; }
 .sidebar-mix > small { font: 400 7px/1 var(--mono); color: #697880; letter-spacing: .8px; }
-.mix-control { display: flex; align-items: center; gap: 7px; padding: 13px 0 0; margin-top: 12px; border-top: 1px solid #2a353b; width: 100%; background: transparent; color: #c5ccc9; font-size: 11px; }
+.mix-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #2a353b; }
+.mix-control { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; background: transparent; color: #c5ccc9; font-size: 11px; }
 .mix-control svg { width: 13px; height: 13px; color: var(--orange); }
+.mix-tools { display: flex; gap: 5px; }
+.mix-icon { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid #334148; background: #182229; color: #8da0a4; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+.mix-icon svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.mix-icon:hover:not(:disabled) { color: var(--orange); border-color: var(--orange); background: #211d1b; }
+.mix-icon:disabled { opacity: .32; cursor: not-allowed; }
+.mix-lock { margin-top: 9px; font: 400 7px/1.35 var(--mono); color: #6c7b82; letter-spacing: .4px; }
+.mix-lock.unlocked { color: #8cb49b; }
 .equalizer { margin-left: auto; display: flex; gap: 2px; height: 12px; align-items: end; }
 .equalizer i { display: block; width: 2px; height: 4px; background: #5e6d72; }
 .sidebar-mix.playing .equalizer i { background: var(--orange); animation: equalize .6s ease-in-out infinite alternate; }

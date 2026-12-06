@@ -257,16 +257,99 @@ function deleteUpload(id) {
   showToast('本地上传素材已删除');
 }
 
-// Original ambient synth: no copyrighted recordings are used.
-let mixContext, mixTimer, mixStep = 0;
+// 磁带：原创合成音 + 本地音频 + 创建者切歌锁
+const MIX_OWNER_KEY = 'milano-mix-owner-v1';
+const MIX_TRACKS_KEY = 'milano-mix-tracks-v1';
+const AUDIO_DB = 'milano-audio-v1';
+const mixPanel = $('.sidebar-mix');
 const mixButton = $('#mixButton');
+const mixNextButton = $('#mixNextButton');
+const mixUploadButton = $('#mixUploadButton');
+const mixOwnerButton = $('#mixOwnerButton');
+const mixAudioInput = $('#mixAudioInput');
+const mixAudio = $('#mixAudio');
+const mixLockHint = $('#mixLockHint');
+let mixContext, mixTimer, mixStep = 0;
+let mixTracks = readStorage(MIX_TRACKS_KEY, []);
+let mixIndex = mixTracks.length ? 0 : -1;
+
+function openAudioDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(AUDIO_DB, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('tracks');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function putAudio(id, blob) {
+  const db = await openAudioDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('tracks', 'readwrite');
+    tx.objectStore('tracks').put(blob, id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function getAudio(id) {
+  const db = await openAudioDB();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('tracks', 'readonly').objectStore('tracks').get(id);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+const isMixOwner = () => Boolean(localStorage.getItem(MIX_OWNER_KEY));
+
+function setMixPlaying(playing) {
+  mixPanel.classList.toggle('playing', playing);
+  mixButton.querySelector('use').setAttribute('href', playing ? '#i-pause' : '#i-play');
+  mixButton.querySelector('span').textContent = playing ? '暂停磁带' : '播放磁带';
+}
+
+function renderMixControls() {
+  const owner = isMixOwner();
+  mixNextButton.disabled = !owner || mixTracks.length < 2;
+  mixOwnerButton.querySelector('use').setAttribute('href', owner ? '#i-unlock' : '#i-lock');
+  mixOwnerButton.title = owner ? '已解锁切歌，点击重新锁定' : '解锁切歌';
+  mixLockHint.classList.toggle('unlocked', owner);
+  mixLockHint.textContent = owner
+    ? `切歌已解锁 · ${mixTracks.length ? `${mixTracks.length} 首本地曲目` : '使用原创合成音'}`
+    : '切歌仅限创建者 · 点击锁形图标在本机解锁';
+  if (mixIndex >= 0 && mixTracks[mixIndex]) {
+    $('#mixTrackName').textContent = mixTracks[mixIndex].name.replace(/\.[^.]+$/, '');
+    $('#mixTrackMeta').textContent = `LOCAL AUDIO · TRACK ${String(mixIndex + 1).padStart(2, '0')}`;
+  } else {
+    $('#mixTrackName').textContent = 'Deep Space Mix';
+    $('#mixTrackMeta').textContent = 'ORIGINAL SYNTH · SIDE A';
+  }
+}
+
+async function playCurrentTrack() {
+  if (mixIndex < 0 || !mixTracks[mixIndex]) return false;
+  try {
+    const blob = await getAudio(mixTracks[mixIndex].id);
+    if (!blob) return false;
+    if (mixAudio.src) URL.revokeObjectURL(mixAudio.src);
+    mixAudio.src = URL.createObjectURL(blob);
+    await mixAudio.play();
+    return true;
+  } catch { return false; }
+}
+
 async function toggleMix() {
+  if (mixTracks.length && mixIndex < 0) mixIndex = 0;
+  if (mixTracks.length) {
+    if (!mixAudio.paused) { mixAudio.pause(); setMixPlaying(false); return; }
+    const ok = await playCurrentTrack();
+    setMixPlaying(ok);
+    if (!ok) showToast('音频播放失败，请重新选择曲目');
+    return;
+  }
   if (!mixContext) mixContext = new (window.AudioContext || window.webkitAudioContext)();
   if (mixContext.state === 'suspended') await mixContext.resume();
-  const playing = $('.sidebar-mix').classList.toggle('playing');
+  const playing = !mixPanel.classList.contains('playing');
+  setMixPlaying(playing);
   if (playing) {
-    mixButton.querySelector('use').setAttribute('href', '#i-pause');
-    mixButton.querySelector('span').textContent = '暂停磁带';
     const notes = [110, 164.81, 220, 146.83, 110, 196, 246.94, 164.81];
     const playNote = () => {
       const now = mixContext.currentTime;
@@ -292,10 +375,52 @@ async function toggleMix() {
     playNote(); mixTimer = setInterval(playNote, 420);
   } else {
     clearInterval(mixTimer);
-    mixButton.querySelector('use').setAttribute('href', '#i-play');
-    mixButton.querySelector('span').textContent = '播放磁带';
   }
 }
+
+async function nextMixTrack() {
+  if (!isMixOwner()) { showToast('切歌仅限创建者'); return; }
+  if (!mixTracks.length) { showToast('还没有本地曲目'); return; }
+  mixIndex = (mixIndex + 1) % mixTracks.length;
+  renderMixControls();
+  setMixPlaying(await playCurrentTrack());
+}
+
+function toggleMixOwner() {
+  if (isMixOwner()) {
+    localStorage.removeItem(MIX_OWNER_KEY);
+    showToast('已在本机锁定切歌');
+  } else {
+    localStorage.setItem(MIX_OWNER_KEY, String(Date.now()));
+    showToast('已解锁切歌：仅此浏览器可切换');
+  }
+  renderMixControls();
+}
+
+async function handleMixUpload(files) {
+  const list = [...files].filter(file => file.type.startsWith('audio/'));
+  if (!list.length) { showToast('请选择音频文件'); return; }
+  let added = 0;
+  for (const file of list) {
+    if (file.size > 25 * 1024 * 1024) { showToast(`${file.name} 超过 25MB，已跳过`); continue; }
+    const id = `track-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    try {
+      await putAudio(id, file);
+      mixTracks.push({ id, name: file.name, size: file.size, type: file.type });
+      added++;
+    } catch { showToast('本地音频存储失败'); }
+  }
+  saveStorage(MIX_TRACKS_KEY, mixTracks);
+  if (mixIndex < 0 && mixTracks.length) mixIndex = 0;
+  renderMixControls();
+  if (added) showToast(`已添加 ${added} 首本地曲目`);
+}
+
+mixAudio.addEventListener('ended', () => {
+  if (isMixOwner() && mixTracks.length > 1) nextMixTrack();
+  else setMixPlaying(false);
+});
+renderMixControls();
 
 let bossAnnounceTimer;
 function showBossAnnouncement(tag, title, subtitle, tone = 'start') {
@@ -473,6 +598,13 @@ $('#fullscreenButton').addEventListener('click', async () => {
   catch { showToast('当前浏览器不支持全屏模式'); }
 });
 mixButton.addEventListener('click', toggleMix);
+mixNextButton.addEventListener('click', nextMixTrack);
+mixOwnerButton.addEventListener('click', toggleMixOwner);
+mixUploadButton.addEventListener('click', () => mixAudioInput.click());
+mixAudioInput.addEventListener('change', async event => {
+  await handleMixUpload(event.target.files);
+  event.target.value = '';
+});
 
 document.addEventListener('keydown', event => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); $('#searchInput').focus(); }
