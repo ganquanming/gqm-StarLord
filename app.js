@@ -1,6 +1,7 @@
 import { assets, artwork } from './data.js';
 import { MilanoGameEnhanced as MilanoGame } from './game-next.js';
 import { initForum, renderForum, setForumQuery, closeForumModal, forumCount } from './forum.js';
+import { initExtensions, renderExtensionView, recordScore, refreshRadioView, RADIO_PROGRAMS } from './extensions.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -114,7 +115,7 @@ function toggleFavorite(id) {
 }
 
 function switchView(view) {
-  if (!['library', 'favorites', 'game', 'forum', 'about'].includes(view)) return;
+  if (!['library', 'favorites', 'game', 'forum', 'timeline', 'squad', 'cockpit', 'scores', 'radio', 'export', 'about'].includes(view)) return;
   const previousView = activeView;
   activeView = view;
   if (view === 'forum' || previousView === 'forum') {
@@ -123,7 +124,7 @@ function switchView(view) {
   }
   $$('.view').forEach(el => el.classList.toggle('active', el.id === `${view}View`));
   $$('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.view === view));
-  const labels = { library: '素材打捞舱', favorites: '我的收藏', game: '星爵模拟器', forum: '银河论坛', about: '关于档案' };
+  const labels = { library: '素材打捞舱', favorites: '我的收藏', game: '星爵模拟器', forum: '银河论坛', timeline: '银河时间线', squad: '小队图鉴', cockpit: '驾驶舱导览', scores: '本地战绩榜', radio: '混音带电台', export: '收藏册导出', about: '关于档案' };
   $('#breadcrumbCurrent').textContent = labels[view];
   $('#searchInput').placeholder = view === 'forum' ? '搜索星爵评论、呼号或关键词…' : '搜索装备、场景、音乐…';
   document.title = `${labels[view]} — MILANO ARCHIVE`;
@@ -133,6 +134,7 @@ function switchView(view) {
   if (view === 'favorites') renderFavorites();
   if (view === 'forum') renderForum();
   if (view === 'library') renderLibrary();
+  renderExtensionView(view);
 }
 
 function openAsset(id) {
@@ -272,6 +274,7 @@ const mixLockHint = $('#mixLockHint');
 let mixContext, mixTimer, mixStep = 0;
 let mixTracks = readStorage(MIX_TRACKS_KEY, []);
 let mixIndex = mixTracks.length ? 0 : -1;
+let radioIndex = 0;
 
 function openAudioDB() {
   return new Promise((resolve, reject) => {
@@ -319,8 +322,9 @@ function renderMixControls() {
     $('#mixTrackName').textContent = mixTracks[mixIndex].name.replace(/\.[^.]+$/, '');
     $('#mixTrackMeta').textContent = `LOCAL AUDIO · TRACK ${String(mixIndex + 1).padStart(2, '0')}`;
   } else {
-    $('#mixTrackName').textContent = 'Deep Space Mix';
-    $('#mixTrackMeta').textContent = 'ORIGINAL SYNTH · SIDE A';
+    const program = RADIO_PROGRAMS[radioIndex];
+    $('#mixTrackName').textContent = program.name;
+    $('#mixTrackMeta').textContent = program.meta;
   }
 }
 
@@ -350,13 +354,14 @@ async function toggleMix() {
   const playing = !mixPanel.classList.contains('playing');
   setMixPlaying(playing);
   if (playing) {
-    const notes = [110, 164.81, 220, 146.83, 110, 196, 246.94, 164.81];
+    const program = RADIO_PROGRAMS[radioIndex];
+    const notes = program.notes;
     const playNote = () => {
       const now = mixContext.currentTime;
       const osc = mixContext.createOscillator();
       const gain = mixContext.createGain();
       const filter = mixContext.createBiquadFilter();
-      osc.type = mixStep % 4 === 0 ? 'triangle' : 'sine';
+      osc.type = mixStep % 4 === 0 && program.wave === 'sine' ? 'triangle' : program.wave;
       osc.frequency.value = notes[mixStep % notes.length];
       filter.type = 'lowpass'; filter.frequency.value = 720;
       gain.gain.setValueAtTime(0, now);
@@ -372,7 +377,7 @@ async function toggleMix() {
       }
       mixStep++;
     };
-    playNote(); mixTimer = setInterval(playNote, 420);
+    playNote(); mixTimer = setInterval(playNote, program.tempo);
   } else {
     clearInterval(mixTimer);
   }
@@ -385,6 +390,27 @@ async function nextMixTrack() {
   renderMixControls();
   setMixPlaying(await playCurrentTrack());
 }
+
+async function nextRadioProgram() {
+  if (mixTracks.length) { await nextMixTrack(); return; }
+  radioIndex = (radioIndex + 1) % RADIO_PROGRAMS.length;
+  mixStep = 0;
+  const wasPlaying = mixPanel.classList.contains('playing');
+  if (wasPlaying) { clearInterval(mixTimer); mixTimer = null; setMixPlaying(false); }
+  renderMixControls();
+  refreshRadioView();
+  if (wasPlaying) {
+    mixContext = mixContext || new (window.AudioContext || window.webkitAudioContext)();
+    if (mixContext.state === 'suspended') await mixContext.resume();
+    await toggleMix();
+    refreshRadioView();
+  }
+  showToast(`已切换电台节目：${RADIO_PROGRAMS[radioIndex].name}`);
+}
+
+const toggleRadio = () => toggleMix();
+const getRadioIndex = () => radioIndex;
+const isRadioPlaying = () => mixPanel.classList.contains('playing');
 
 function toggleMixOwner() {
   if (isMixOwner()) {
@@ -510,6 +536,8 @@ const game = new MilanoGame($('#gameCanvas'), {
     $('#endScore').textContent = result.score.toLocaleString();
     $('#endAccuracy').textContent = `${result.accuracy}%`;
     $('#endTime').textContent = `${Math.floor(result.elapsed / 60)}:${String(Math.floor(result.elapsed % 60)).padStart(2, '0')}`;
+    recordScore(result);
+    showToast(result.won ? '战绩已保存到本机排行榜' : '本次战绩已记录');
   },
   onStart: () => {
     $('#gameStartOverlay').hidden = true;
@@ -617,4 +645,12 @@ document.addEventListener('keydown', event => {
 });
 
 initForum({ showToast });
+initExtensions({
+  showToast,
+  switchView,
+  toggleRadio,
+  nextRadio: nextRadioProgram,
+  getRadioIndex,
+  isRadioPlaying
+});
 renderAll();

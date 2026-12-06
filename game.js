@@ -435,7 +435,7 @@ export class MilanoGame {
   draw(time) {
     const ctx = this.ctx;
     ctx.save();
-    if (this.shake > 0) ctx.translate(random(-this.shake, this.shake), random(-this.shake, this.shake));
+    if (this.shake > 0) ctx.translate(random(-this.shake * .45, this.shake * .45), random(-this.shake * .45, this.shake * .45));
     const bg = ctx.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#07111d'); bg.addColorStop(.62, '#152731'); bg.addColorStop(1, '#26322f');
     ctx.fillStyle = bg; ctx.fillRect(-20, -20, W + 40, H + 40);

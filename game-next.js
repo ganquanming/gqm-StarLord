@@ -1,5 +1,5 @@
 import { MilanoGame } from './game.js';
-import { createVisuals, configureHiDPI, advanceVisuals, drawBackdrop, drawBullet, drawEnemyBullet, drawPlayer, drawDrone, drawBoss, drawBossBeam, drawParticles, drawScreenFx, drawSkillFx } from './game-fx.js';
+import { createVisuals, configureHiDPI, advanceVisuals, drawBackdrop, drawBullet, drawEnemyBullet, drawPlayer, drawDrone, drawBoss, drawBossBeam, drawParticles, drawScreenFx, drawSkillFx, drawMilanoShip, drawCorvus } from './game-fx.js';
 import { initBossState, startBoss, updateBoss, hitBoss, bossPayload } from './game-boss.js';
 
 const W = 1280;
@@ -19,6 +19,7 @@ export class MilanoGameEnhanced extends MilanoGame {
   resetState() {
     super.resetState();
     initBossState(this);
+    this.corvusSpawned = false;
   }
 
   sfx(name) {
@@ -36,6 +37,7 @@ export class MilanoGameEnhanced extends MilanoGame {
     if (name === 'bossHit') this.tone(150, .07, 'square', .02, -45);
     if (name === 'shield') this.tone(620, .07, 'sine', .018, -180);
     if (name === 'blast') { this.tone(90, .35, 'sawtooth', .035, 240); this.tone(440, .22, 'triangle', .02, -260); }
+    if (name === 'crit') { this.tone(660, .12, 'square', .028, 240); setTimeout(() => this.tone(990, .16, 'triangle', .02, 120), 70); }
     if (name === 'victory') [220, 330, 440, 660, 880].forEach((note, i) => setTimeout(() => this.tone(note, .28, 'triangle', .03, 60), i * 100));
   }
 
@@ -50,6 +52,17 @@ export class MilanoGameEnhanced extends MilanoGame {
 
   spawnEnemy() {
     if (this.boss) return;
+    if (!this.corvusSpawned && this.kills >= 4 && this.kills < 12) {
+      this.corvusSpawned = true;
+      this.enemies.push({
+        x: W + 50, y: 150 + Math.random() * 270, baseY: 280, targetX: 820,
+        vx: -82, hp: 6, maxHp: 6, phase: 0, fireTimer: 1.1,
+        radius: 34, elite: true, kind: 'corvus', hitFlash: 0
+      });
+      this.addFloater(1060, 210, 'CORVUS GLAVE', '#c9a0ff');
+      this.sfx('boss');
+      return;
+    }
     super.spawnEnemy();
   }
 
@@ -57,7 +70,20 @@ export class MilanoGameEnhanced extends MilanoGame {
     const before = this.bullets.length;
     super.fire();
     const bullet = this.bullets[before];
-    if (bullet) { bullet.damage = 18; bullet.kind = 'plasma'; }
+    if (!bullet) return;
+    const crit = this.shots % 3 === 0;
+    bullet.damage = crit ? 46 : 18;
+    bullet.kind = crit ? 'crit' : 'plasma';
+    if (!crit) return;
+    bullet.radius = 9;
+    this.addFloater(this.player.x + 18, this.player.y - 50, 'MIX CRIT', '#ffd76b');
+    for (let i = 0; i < 12; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 70 + Math.random() * 140;
+      this.particle(bullet.x, bullet.y, i % 2 ? '#ffd76b' : '#8fd8ff', 2 + Math.random() * 3, Math.cos(angle) * speed, Math.sin(angle) * speed, .35, 'tape');
+    }
+    this.sfx('crit');
+    this.shake = Math.max(this.shake, 4);
   }
 
   novaBlast() {
@@ -144,12 +170,16 @@ export class MilanoGameEnhanced extends MilanoGame {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     ctx.save();
-    if (this.shake > 0) ctx.translate((Math.random() - .5) * this.shake * 2, (Math.random() - .5) * this.shake * 2);
+    if (this.shake > 0) ctx.translate((Math.random() - .5) * this.shake * .9, (Math.random() - .5) * this.shake * .9);
 
     const bossPhase = this.boss?.phase || 0;
     drawBackdrop(ctx, this.visuals, time, this.platforms, bossPhase);
+    drawMilanoShip(ctx, 960 + Math.sin(time * .22) * 150, 170, .92, time);
     drawBossBeam(ctx, this.bossBeam, time);
-    for (const enemy of this.enemies) drawDrone(ctx, enemy, time);
+    for (const enemy of this.enemies) {
+      if (enemy.kind === 'corvus') drawCorvus(ctx, enemy, time);
+      else drawDrone(ctx, enemy, time);
+    }
     if (this.boss) drawBoss(ctx, this.boss, time);
     drawPlayer(ctx, this.player, time, {
       pointer: this.pointer,

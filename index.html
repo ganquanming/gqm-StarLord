@@ -39,37 +39,19 @@
     <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3ZM20 16a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Z"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
     <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7-2.6"/></symbol>
+    <symbol id="i-timeline" viewBox="0 0 24 24"><path d="M4 5h16M4 12h11M4 19h7"/><circle cx="19" cy="12" r="2"/><circle cx="14" cy="19" r="2"/></symbol>
+    <symbol id="i-squad" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M17 14a6 6 0 0 1 4 6"/></symbol>
+    <symbol id="i-cockpit" viewBox="0 0 24 24"><path d="M3 15a9 9 0 0 1 18 0v4H3Z"/><path d="M7 15h4M14 15h3M12 6v5"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4M12 14v4M8 21h8M10 18h4"/></symbol>
+    <symbol id="i-radio" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M7 13h7M7 17h10M17 10h.01M5 6 18 2"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
   </svg>
 
   <div class="cosmos-layer" aria-hidden="true">
     <div class="galaxy-band galaxy-band-a"></div>
     <div class="galaxy-band galaxy-band-b"></div>
     <div class="galaxy-core"></div>
-    <div class="gamora-projection">
-      <svg viewBox="0 0 300 620" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="gamoraFill" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#1f8f70" stop-opacity=".85"/>
-            <stop offset=".55" stop-color="#0d4d47" stop-opacity=".5"/>
-            <stop offset="1" stop-color="#062b33" stop-opacity=".08"/>
-          </linearGradient>
-          <linearGradient id="gamoraEdge" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#8fffd8"/>
-            <stop offset="1" stop-color="#1c8f7a" stop-opacity=".15"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="160" cy="270" rx="118" ry="212" fill="#1d8f7033"/>
-        <path d="M178 62 C120 60 78 108 74 176 C70 220 54 250 48 300 C40 362 58 430 40 492 C32 520 24 548 18 572" fill="none" stroke="url(#gamoraEdge)" stroke-width="2" opacity=".7"/>
-        <path d="M198 74 C244 118 252 190 236 262 C224 320 244 390 228 456 C216 506 226 548 238 580" fill="none" stroke="url(#gamoraEdge)" stroke-width="2" opacity=".5"/>
-        <path d="M178 68 C140 72 118 98 112 132 C108 154 98 168 82 184 C74 192 78 200 90 204 L106 210 C104 222 102 232 108 242 L120 252 C118 266 124 282 136 292 L150 302 C160 320 176 330 202 340 C232 352 252 372 264 400" fill="url(#gamoraFill)" stroke="url(#gamoraEdge)" stroke-width="2.2"/>
-        <path d="M116 140 C130 134 146 136 156 143" fill="none" stroke="#2b8d78" stroke-width="3" opacity=".8"/>
-        <path d="M118 152 C128 146 142 146 152 153" fill="none" stroke="#b9ffe9" stroke-width="2" opacity=".85"/>
-        <path d="M170 76 C150 120 152 180 148 230 C144 286 158 340 150 400" fill="none" stroke="#7ff0cd" stroke-width="1.2" opacity=".35"/>
-      </svg>
-      <span>GAMORA · SIDE PROJECTION</span>
-    </div>
   </div>
-
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="brand" data-view-link="library" role="button" tabindex="0" aria-label="返回素材库">
@@ -79,10 +61,17 @@
 
       <div class="side-label">船舱终端 / 01</div>
       <nav class="main-nav" aria-label="主导航">
-        <button class="nav-item active" data-view="library"><svg><use href="#i-grid"/></svg><span>素材打捞舱</span><b id="navAssetCount">09</b></button>
+        <button class="nav-item active" data-view="library"><svg><use href="#i-grid"/></svg><span>素材打捞舱</span><b id="navAssetCount">18</b></button>
         <button class="nav-item" data-view="favorites"><svg><use href="#i-heart"/></svg><span>我的收藏</span><b id="navFavoriteCount">00</b></button>
         <button class="nav-item" data-view="game"><svg><use href="#i-game"/></svg><span>星爵模拟器</span><i class="nav-live"></i></button>
         <button class="nav-item" data-view="forum"><svg><use href="#i-message"/></svg><span>银河论坛</span><b id="navForumCount">06</b></button>
+        <div class="side-label nav-divider">扩展档案 / 02</div>
+        <button class="nav-item nav-extra" data-view="timeline"><svg><use href="#i-timeline"/></svg><span>银河时间线</span></button>
+        <button class="nav-item nav-extra" data-view="squad"><svg><use href="#i-squad"/></svg><span>小队图鉴</span></button>
+        <button class="nav-item nav-extra" data-view="cockpit"><svg><use href="#i-cockpit"/></svg><span>驾驶舱导览</span></button>
+        <button class="nav-item nav-extra" data-view="scores"><svg><use href="#i-trophy"/></svg><span>本地战绩榜</span></button>
+        <button class="nav-item nav-extra" data-view="radio"><svg><use href="#i-radio"/></svg><span>混音带电台</span></button>
+        <button class="nav-item nav-extra" data-view="export"><svg><use href="#i-export"/></svg><span>收藏册导出</span></button>
         <button class="nav-item" data-view="about"><svg><use href="#i-info"/></svg><span>关于档案</span></button>
       </nav>
 
@@ -132,7 +121,7 @@
               <button class="primary-button" data-view-link="game"><svg><use href="#i-play"/></svg>启动星爵模拟器<svg class="end-icon"><use href="#i-arrow"/></svg></button>
               <button class="text-button" id="exploreButton">先逛逛素材<svg><use href="#i-arrow"/></svg></button>
             </div>
-            <div class="hero-meta"><span><b id="heroAssetCount">09</b> 份精选档案</span><i></i><span><b>01</b> 个可玩任务</span><i></i><span>100% 粉丝热爱</span></div>
+            <div class="hero-meta"><span><b id="heroAssetCount">18</b> 份精选档案</span><i></i><span><b>01</b> 个可玩任务</span><i></i><span>100% 粉丝热爱</span></div>
           </div>
           <div class="hero-visual" aria-label="原创星爵风格矢量插画">
             <div class="planet-orbit orbit-one"></div><div class="planet-orbit orbit-two"></div>
@@ -178,7 +167,7 @@
 
         <section class="archive-section" id="archiveSection">
           <div class="section-heading">
-            <div><div class="section-kicker">COLLECT THE LEGEND</div><h2>素材打捞舱 <span id="resultCount">09</span></h2></div>
+            <div><div class="section-kicker">COLLECT THE LEGEND</div><h2>素材打捞舱 <span id="resultCount">18</span></h2></div>
             <p>装备、载具与宇宙碎片。<br/>把属于你的银河灵感收进口袋。</p>
           </div>
           <div class="filter-row">
@@ -237,7 +226,7 @@
           </div>
           <div class="console-bottom"><div><span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移动</span></div><div><kbd>SPACE</kbd><span>喷射加速</span></div><div><svg><use href="#i-mouse"/></svg><span>瞄准 / 射击</span></div><div><kbd>SHIFT</kbd><span>闪避</span></div><div><kbd>Q</kbd><span>星芒爆破</span></div><div><kbd>E</kbd><span>星盾反射</span></div><button id="pauseButton"><svg><use href="#i-pause"/></svg><span>暂停</span><kbd>P</kbd></button></div>
         </section>
-        <section class="mission-notes"><article><span>01 / OBJECTIVE</span><h3>清理无人机，迎战 Boss</h3><p>消灭 12 架无人机后，最终 Boss「无限泰坦」登场。连续命中会提高连击得分，受击则会中断连击。</p></article><article><span>02 / FLIGHT</span><h3>管理喷射能量与双技能</h3><p>按住空格向上喷射。按 Q 释放星芒爆破，清除近身弹幕并伤害周围敌人；按 E 展开星盾，短时无敌并反射敌方子弹。两者都消耗喷射能量，Boss 蓄能光束扫过前会先出现预警线。</p></article><article><span>03 / FINAL BOSS</span><h3>三阶段无限攻势</h3><p>无限泰坦会依次使用宝石弹幕、陨石雨、蓄能光束与环形新星。它越到后期攻击越密，六颗宝石会同步过载。Boss 为原创致敬形象，参考无限手套与宝石设定，不使用官方图片或商标。</p></article></section>
+        <section class="mission-notes"><article><span>01 / OBJECTIVE</span><h3>清理无人机，迎战 Boss</h3><p>消灭 12 架目标后，最终 Boss「无限泰坦」登场。途中会出现一名持刃精英，顶替其中一架无人机；每三发子弹触发一次磁带暴击。连续命中会提高连击得分，受击则会中断连击。</p></article><article><span>02 / FLIGHT</span><h3>管理喷射能量与双技能</h3><p>按住空格向上喷射。按 Q 释放星芒爆破，清除近身弹幕并伤害周围敌人；按 E 展开星盾，短时无敌并反射敌方子弹。两者都消耗喷射能量，Boss 蓄能光束扫过前会先出现预警线。</p></article><article><span>03 / FINAL BOSS</span><h3>三阶段无限攻势</h3><p>无限泰坦会依次使用宝石弹幕、陨石雨、蓄能光束与环形新星。它越到后期攻击越密，六颗宝石会同步过载。Boss 为原创致敬形象，参考无限手套与宝石设定，不使用官方图片或商标。</p></article></section>
       </div>
 
       <div class="view" id="forumView">
@@ -281,6 +270,37 @@
         <section class="about-hero"><div class="eyebrow"><span>ABOUT THE ARCHIVE</span><i></i> 一封写给银河的情书</div><h1>有些人收藏唱片。<br/><em>我们收藏整个银河。</em></h1><p>MILANO ARCHIVE 是一座由粉丝搭建的非官方数字船舱。这里的原创示意素材、互动档案和小游戏，都为了庆祝那个随身听不离身、舞步比枪法更出名的星际 outlaw。</p></section>
         <section class="about-grid"><article><span>01</span><h3>收集灵感</h3><p>浏览原创矢量装备、场景和故事档案，下载到本地，或上传你自己的图片、音频与视频。上传内容只保存在当前浏览器。</p></article><article><span>02</span><h3>亲自出航</h3><p>打开模拟器，操控星爵移动、飞行、闪避和双枪射击。无需安装，键盘、鼠标和移动端触控都能游玩。</p></article><article><span>03</span><h3>尊重创作</h3><p>本项目为非商业粉丝作品，与 Marvel 或相关权利方无隶属关系。角色名称归原权利方所有；站内插画为原创示意，不提供官方影视或音乐文件。</p></article></section>
         <section class="about-quote"><span>“</span><blockquote>也许我们拯救不了整个银河。<br/>但至少，可以让今天变得很棒。</blockquote><button class="primary-button" data-view-link="game">该去出航了<svg><use href="#i-arrow"/></svg></button></section>
+      </div>
+
+      <div class="view" id="timelineView">
+        <section class="ext-hero"><div class="eyebrow"><span>GALACTIC TIMELINE</span><i></i> 从地球到星海</div><h1>一条磁带，<br/><em>串联起的传奇。</em></h1><p>点击时间节点，展开那段旅程的档案。所有条目均为粉丝整理的非官方时间线。</p></section>
+        <div class="timeline-layout"><div class="timeline-track" id="timelineTrack"></div><div class="timeline-detail" id="timelineDetail"></div></div>
+      </div>
+
+      <div class="view" id="squadView">
+        <section class="ext-hero"><div class="eyebrow"><span>THE GUARDIANS</span><i></i> 一群不太靠谱的英雄</div><h1>认识这支<br/><em>银河护卫队。</em></h1><p>每位成员都有专属档案。点击卡片查看角色定位、战斗风格与一句话简介。</p></section>
+        <div class="squad-grid" id="squadGrid"></div>
+      </div>
+
+      <div class="view" id="cockpitView">
+        <section class="ext-hero"><div class="eyebrow"><span>M-SHIP COCKPIT</span><i></i> 米兰诺号导览</div><h1>欢迎登上<br/><em>米兰诺号。</em></h1><p>点击舱内热点，了解这台传奇飞船的各个关键部位。</p></section>
+        <div class="cockpit-layout"><div class="cockpit-screen" id="cockpitScreen"></div><div class="cockpit-panel"><div class="section-kicker">SHIP SYSTEMS</div><h2 id="cockpitTitle">驾驶舱总览</h2><p id="cockpitDescription"></p><dl class="cockpit-specs" id="cockpitSpecs"></dl><div class="cockpit-hints" id="cockpitHints"></div></div></div>
+      </div>
+
+      <div class="view" id="scoresView">
+        <section class="ext-hero"><div class="eyebrow"><span>LOCAL LEADERBOARD</span><i></i> 本机战绩</div><h1>你的名字，<br/><em>留在银河里。</em></h1><p>每次完成或失败的游戏都会自动记录在浏览器中。成绩仅保存在本机。</p></section>
+        <div class="scores-toolbar"><div class="section-kicker">PILOT RECORDS</div><button class="secondary-button" id="scoresClear">清空战绩</button></div>
+        <div class="scores-table" id="scoresTable"></div>
+      </div>
+
+      <div class="view" id="radioView">
+        <section class="ext-hero"><div class="eyebrow"><span>MIXTAPE RADIO</span><i></i> 原创合成音电台</div><h1>把宇宙，<br/><em>调成一条磁带。</em></h1><p>电台播放的是浏览器即时生成的原创合成音，不含任何版权音乐。侧栏磁带与本页共用同一播放状态。</p></section>
+        <div class="radio-layout"><div class="radio-cover" id="radioCover"></div><div class="radio-panel"><div class="section-kicker">NOW BROADCASTING</div><h2 id="radioTrackName">Deep Space Mix</h2><p id="radioTrackMeta">ORIGINAL SYNTH · SIDE A</p><div class="radio-visualizer" id="radioVisualizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="radio-actions"><button class="primary-button" id="radioToggle"><svg><use href="#i-play"/></svg><span>播放电台</span></button><button class="secondary-button" id="radioNext"><svg><use href="#i-skip"/></svg>下一首</button></div><div class="radio-note">电台曲目由 Web Audio 实时合成，无需下载，也不会上传到服务器。</div></div></div>
+      </div>
+
+      <div class="view" id="exportView">
+        <section class="ext-hero"><div class="eyebrow"><span>COLLECTION EXPORT</span><i></i> 把银河装进口袋</div><h1>导出你的<br/><em>专属收藏册。</em></h1><p>将收藏的素材导出为可离线打开的 HTML 收藏册，或保存为 JSON 数据备份。</p></section>
+        <div class="export-layout"><div class="export-preview"><div class="section-kicker">PREVIEW</div><div id="exportPreview"></div></div><div class="export-panel"><div class="section-kicker">EXPORT FORMAT</div><h2 id="exportCount">0 份素材</h2><p>导出的文件保存在你的下载目录，不会发送到任何服务器。</p><div class="export-actions"><button class="primary-button" id="exportHtml"><svg><use href="#i-export"/></svg>导出 HTML 收藏册</button><button class="secondary-button" id="exportJson"><svg><use href="#i-download"/></svg>导出 JSON 备份</button></div><div class="export-note">收藏册中包含收藏素材的标题、插画、描述与标签，全部为粉丝学习用途的原创示意内容。</div></div></div>
       </div>
 
       <footer class="footer"><span>MILANO ARCHIVE © 2026</span><span>UNOFFICIAL FAN PROJECT · MADE FOR THE GALAXY</span><span>50% 星爵 · 50% 磁带 · 100% 热爱</span></footer>

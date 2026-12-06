@@ -159,13 +159,31 @@ export function drawBackdrop(ctx, visuals, time, platforms, bossPhase = 0) {
 export function drawBullet(ctx, bullet, time) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  const tailX = bullet.x - bullet.vx * .025;
-  const tailY = bullet.y - bullet.vy * .025;
+  const crit = bullet.kind === 'crit';
+  const tailX = bullet.x - bullet.vx * (crit ? .055 : .038);
+  const tailY = bullet.y - bullet.vy * (crit ? .055 : .038);
   const gradient = ctx.createLinearGradient(tailX, tailY, bullet.x, bullet.y);
-  gradient.addColorStop(0, '#ff7a4200'); gradient.addColorStop(.45, '#ffb25eaa'); gradient.addColorStop(1, '#fff6cf');
-  ctx.strokeStyle = gradient; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.shadowColor = '#ff9650'; ctx.shadowBlur = 16;
+  if (crit) {
+    gradient.addColorStop(0, '#ffd76b00'); gradient.addColorStop(.35, '#ffd76baa'); gradient.addColorStop(1, '#fffbe0');
+  } else {
+    gradient.addColorStop(0, '#ff7a4200'); gradient.addColorStop(.45, '#ffb25eaa'); gradient.addColorStop(1, '#fff6cf');
+  }
+  ctx.strokeStyle = gradient; ctx.lineWidth = crit ? 7 : 5; ctx.lineCap = 'round';
+  ctx.shadowColor = crit ? '#ffd76b' : '#ff9650'; ctx.shadowBlur = crit ? 24 : 18;
   ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(bullet.x, bullet.y); ctx.stroke();
-  ctx.fillStyle = '#fff4cf'; ctx.beginPath(); ctx.arc(bullet.x, bullet.y, 2.6 + Math.sin(time * 40) * .4, 0, TWO_PI); ctx.fill();
+  ctx.shadowBlur = 0;
+  if (crit) {
+    ctx.translate(bullet.x, bullet.y);
+    ctx.rotate(Math.atan2(bullet.vy, bullet.vx) + Math.PI / 2);
+    ctx.fillStyle = '#ffe9a3'; ctx.strokeStyle = '#fff8d8'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(-11, -5, 22, 10, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2b2416';
+    ctx.beginPath(); ctx.arc(-5, 0, 3, 0, TWO_PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(5, 0, 3, 0, TWO_PI); ctx.fill();
+    ctx.fillStyle = '#fffbe0'; ctx.fillRect(-7, -7, 14, 2);
+  } else {
+    ctx.fillStyle = '#fff4cf'; ctx.beginPath(); ctx.arc(bullet.x, bullet.y, 3.2 + Math.sin(time * 40) * .5, 0, TWO_PI); ctx.fill();
+  }
   ctx.restore();
 }
 
@@ -283,6 +301,50 @@ export function drawDrone(ctx, enemy, time) {
   ctx.restore();
 }
 
+export function drawMilanoShip(ctx, x, y, scale = 1, time = 0) {
+  ctx.save();
+  ctx.translate(x, y + Math.sin(time * .8) * 10);
+  ctx.rotate(-.06 + Math.sin(time * .5) * .03);
+  ctx.scale(scale, scale);
+  ctx.globalAlpha = .34;
+  const wing = ctx.createLinearGradient(-60, -30, 60, 30);
+  wing.addColorStop(0, '#7fb4bb'); wing.addColorStop(.5, '#d97550'); wing.addColorStop(1, '#37505c');
+  ctx.fillStyle = wing; ctx.strokeStyle = '#cfe6e2'; ctx.lineWidth = 1.5;
+  polygon(ctx, [[0,-34],[14,-8],[58,10],[54,22],[12,14],[8,30],[-8,30],[-12,14],[-54,22],[-58,10],[-14,-8]]); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#b7d8d6'; polygon(ctx, [[-9,-18],[0,-30],[9,-18],[6,-4],[-6,-4]]); ctx.fill();
+  ctx.fillStyle = '#ffb56b'; ctx.shadowColor = '#ff9a50'; ctx.shadowBlur = 14;
+  ctx.beginPath(); ctx.ellipse(-6, 34, 4, 12, 0, 0, TWO_PI); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(6, 34, 4, 12, 0, 0, TWO_PI); ctx.fill();
+  ctx.restore();
+}
+
+export function drawCorvus(ctx, enemy, time) {
+  ctx.save(); ctx.translate(enemy.x, enemy.y);
+  ctx.rotate(Math.sin(enemy.phase) * .06);
+  if (enemy.hitFlash > 0) { ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 24; }
+  const armor = ctx.createLinearGradient(-30, -40, 30, 40);
+  armor.addColorStop(0, '#4b3a63'); armor.addColorStop(.55, '#201a30'); armor.addColorStop(1, '#0d0b18');
+  ctx.fillStyle = armor; ctx.strokeStyle = '#b998e6'; ctx.lineWidth = 2;
+  polygon(ctx, [[0,-46],[22,-30],[28,4],[16,40],[0,48],[-16,40],[-28,4],[-22,-30]]); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#0d0b18'; polygon(ctx, [[-14,-38],[14,-38],[18,-18],[0,-8],[-18,-18]]); ctx.fill();
+  ctx.fillStyle = '#d9b6ff'; ctx.fillRect(-10,-28,7,3); ctx.fillRect(4,-28,7,3);
+  ctx.save(); ctx.rotate(-.35 + Math.sin(time * 1.6) * .05);
+  ctx.strokeStyle = '#d6c8ea'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(30,-52); ctx.lineTo(52,46); ctx.stroke();
+  ctx.fillStyle = '#e8d9ff'; polygon(ctx, [[30,-52],[38,-70],[44,-50]]); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const core = ctx.createRadialGradient(0,8,1,0,8,16);
+  core.addColorStop(0,'#ffffff'); core.addColorStop(.35,'#a56bff'); core.addColorStop(1,'#a56bff00');
+  ctx.fillStyle = core; ctx.beginPath(); ctx.arc(0,8,16,0,TWO_PI); ctx.fill();
+  ctx.restore();
+  if (enemy.hp < enemy.maxHp) {
+    ctx.fillStyle = '#07121a'; ctx.fillRect(-24,-58,48,4);
+    ctx.fillStyle = '#c9a0ff'; ctx.fillRect(-24,-58,48*enemy.hp/enemy.maxHp,4);
+  }
+  ctx.restore();
+}
+
 export function drawBossBeam(ctx, beam, time) {
   if (!beam) return;
   const endX = beam.x + Math.cos(beam.angle) * 1500;
@@ -344,39 +406,39 @@ export function drawBoss(ctx, boss, time) {
 
   ctx.save();
   if (boss.hitFlash > 0) { ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 30; }
-  ctx.fillStyle = '#2b2440';
+  ctx.fillStyle = '#17102c';
   polygon(ctx, [[-52, -118], [54, -118], [78, 112], [42, 142], [-48, 142], [-80, 108]]); ctx.fill();
-  ctx.fillStyle = '#6c487d';
+  ctx.fillStyle = '#7d3f9e';
   polygon(ctx, [[-62, -96], [-92, -72], [-84, 112], [-45, 138], [-35, 65]]); ctx.fill();
   polygon(ctx, [[62, -96], [92, -72], [84, 112], [45, 138], [35, 65]]); ctx.fill();
 
   const armor = ctx.createLinearGradient(-70, -110, 70, 40);
-  armor.addColorStop(0, '#f3d17b'); armor.addColorStop(.5, '#b8843c'); armor.addColorStop(1, '#694a2b');
+  armor.addColorStop(0, '#ffe07a'); armor.addColorStop(.5, '#d49a35'); armor.addColorStop(1, '#4a2f1b');
   ctx.fillStyle = armor;
   polygon(ctx, [[-57, -102], [57, -102], [68, -54], [48, 34], [0, 58], [-48, 34], [-68, -54]]); ctx.fill();
-  ctx.fillStyle = '#3b254a';
+  ctx.fillStyle = '#241030';
   polygon(ctx, [[-28, -88], [28, -88], [38, -35], [0, 18], [-38, -35]]); ctx.fill();
-  ctx.strokeStyle = '#f5d98a'; ctx.lineWidth = 4;
+  ctx.strokeStyle = '#ffe9a0'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(-58, -100); ctx.lineTo(0, -61); ctx.lineTo(58, -100); ctx.moveTo(-48, 34); ctx.lineTo(0, 58); ctx.lineTo(48, 34); ctx.stroke();
-  ctx.fillStyle = '#d7b25e'; ctx.fillRect(-64, -6, 128, 12); ctx.fillStyle = '#493450'; ctx.fillRect(-7, -8, 14, 16);
+  ctx.fillStyle = '#f0bf58'; ctx.fillRect(-64, -6, 128, 12); ctx.fillStyle = '#2d1742'; ctx.fillRect(-7, -8, 14, 16);
 
-  ctx.fillStyle = '#7a568e'; ctx.beginPath(); ctx.arc(0, -139, 39, Math.PI * .05, Math.PI * .95); ctx.fill();
+  ctx.fillStyle = '#8a45ad'; ctx.beginPath(); ctx.arc(0, -139, 39, Math.PI * .05, Math.PI * .95); ctx.fill();
   const skin = ctx.createRadialGradient(-10, -148, 4, 0, -135, 51);
-  skin.addColorStop(0, '#a779b0'); skin.addColorStop(.6, '#714b88'); skin.addColorStop(1, '#3d2a56');
+  skin.addColorStop(0, '#c98ee0'); skin.addColorStop(.6, '#7d3fa8'); skin.addColorStop(1, '#241440');
   ctx.fillStyle = skin;
   polygon(ctx, [[-36, -158], [36, -158], [42, -128], [29, -102], [0, -94], [-29, -102], [-42, -128]]); ctx.fill();
-  ctx.fillStyle = '#d7a75a';
+  ctx.fillStyle = '#ffd06a';
   polygon(ctx, [[-38, -158], [-22, -177], [0, -166], [22, -177], [38, -158], [29, -150], [-29, -150]]); ctx.fill();
-  ctx.fillStyle = '#1c1830'; ctx.fillRect(-29, -145, 22, 6); ctx.fillRect(7, -145, 22, 6);
-  ctx.fillStyle = '#ffdb7b'; ctx.shadowColor = '#ffbd55'; ctx.shadowBlur = 10;
+  ctx.fillStyle = '#0d0820'; ctx.fillRect(-29, -145, 22, 6); ctx.fillRect(7, -145, 22, 6);
+  ctx.fillStyle = '#fff2a0'; ctx.shadowColor = '#ffc23d'; ctx.shadowBlur = 10;
   ctx.fillRect(-25, -143, 14, 2); ctx.fillRect(11, -143, 14, 2); ctx.shadowBlur = 0;
-  ctx.strokeStyle = '#4a315e'; ctx.lineWidth = 4;
+  ctx.strokeStyle = '#6a2f8a'; ctx.lineWidth = 4;
   for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * 8, -116); ctx.lineTo(i * 6, -101); ctx.stroke(); }
-  ctx.fillStyle = '#2b203e'; ctx.beginPath(); ctx.roundRect(-17, -116, 34, 9, 3); ctx.fill();
+  ctx.fillStyle = '#150b28'; ctx.beginPath(); ctx.roundRect(-17, -116, 34, 9, 3); ctx.fill();
 
-  ctx.fillStyle = '#70488a';
+  ctx.fillStyle = '#8a45ad';
   ctx.beginPath(); ctx.ellipse(70, -25, 25, 55, -.35, 0, TWO_PI); ctx.fill();
-  ctx.fillStyle = '#a878b7'; ctx.beginPath(); ctx.ellipse(73, -12, 14, 35, -.35, 0, TWO_PI); ctx.fill();
+  ctx.fillStyle = '#c078dc'; ctx.beginPath(); ctx.ellipse(73, -12, 14, 35, -.35, 0, TWO_PI); ctx.fill();
 
   const gauntletX = -102, gauntletY = -18;
   const chargeGlow = 1 + (boss.phase - 1) * .18 + Math.sin(time * (3 + boss.phase)) * .08;
@@ -434,6 +496,9 @@ export function drawParticles(ctx, particles, time) {
     if (particle.shape === 'ring') {
       ctx.strokeStyle = particle.color; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(particle.x, particle.y, size * (1 + (1 - alpha) * 3), 0, TWO_PI); ctx.stroke();
+    } else if (particle.shape === 'tape') {
+      ctx.fillStyle = particle.color; ctx.fillRect(particle.x - 3, particle.y - 2, 6, 4);
+      ctx.fillStyle = '#24313a'; ctx.fillRect(particle.x - 2, particle.y - 1, 1.4, 2); ctx.fillRect(particle.x + 1, particle.y - 1, 1.4, 2);
     } else {
       ctx.fillRect(particle.x, particle.y, size, size);
     }
