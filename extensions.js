@@ -233,4 +233,4 @@ export function initExtensions(context) {
   renderExport();
 }
 
-export { recordScore, RADIO_PROGRAMS };
+export { recordScore, RADIO_PROGRAMS, SQUAD };

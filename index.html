@@ -45,6 +45,7 @@
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4M12 14v4M8 21h8M10 18h4"/></symbol>
     <symbol id="i-radio" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M7 13h7M7 17h10M17 10h.01M5 6 18 2"/></symbol>
     <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-command" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M6.5 13h1M6.5 17h1M12.5 13h5M12.5 17h3"/></symbol>
   </svg>
 
   <div class="cosmos-layer" aria-hidden="true">
@@ -72,6 +73,7 @@
         <button class="nav-item nav-extra" data-view="scores"><svg><use href="#i-trophy"/></svg><span>本地战绩榜</span></button>
         <button class="nav-item nav-extra" data-view="radio"><svg><use href="#i-radio"/></svg><span>混音带电台</span></button>
         <button class="nav-item nav-extra" data-view="export"><svg><use href="#i-export"/></svg><span>收藏册导出</span></button>
+        <button class="nav-item nav-extra nav-command" data-view="command"><svg><use href="#i-command"/></svg><span>银河任务指挥中心</span></button>
         <button class="nav-item" data-view="about"><svg><use href="#i-info"/></svg><span>关于档案</span></button>
       </nav>
 
@@ -301,6 +303,46 @@
       <div class="view" id="exportView">
         <section class="ext-hero"><div class="eyebrow"><span>COLLECTION EXPORT</span><i></i> 把银河装进口袋</div><h1>导出你的<br/><em>专属收藏册。</em></h1><p>将收藏的素材导出为可离线打开的 HTML 收藏册，或保存为 JSON 数据备份。</p></section>
         <div class="export-layout"><div class="export-preview"><div class="section-kicker">PREVIEW</div><div id="exportPreview"></div></div><div class="export-panel"><div class="section-kicker">EXPORT FORMAT</div><h2 id="exportCount">0 份素材</h2><p>导出的文件保存在你的下载目录，不会发送到任何服务器。</p><div class="export-actions"><button class="primary-button" id="exportHtml"><svg><use href="#i-export"/></svg>导出 HTML 收藏册</button><button class="secondary-button" id="exportJson"><svg><use href="#i-download"/></svg>导出 JSON 备份</button></div><div class="export-note">收藏册中包含收藏素材的标题、插画、描述与标签，全部为粉丝学习用途的原创示意内容。</div></div></div>
+      </div>
+
+      <div class="view" id="commandView">
+        <section class="ext-hero"><div class="eyebrow"><span>GALACTIC COMMAND CENTER</span><i></i> 银河任务指挥中心</div><h1>把整片星河，<br/><em>装进一块指挥屏。</em></h1><p>登记任务、切换状态、分配小队成员，所有操作都会记入进度时间线并保存在本机；随时导出 HTML / JSON / Markdown 指挥报告。</p></section>
+        <div class="cmd-stats" id="cmdStats"></div>
+        <div class="cmd-layout">
+          <div class="cmd-main">
+            <form class="cmd-form" id="cmdForm">
+              <div class="cmd-form-head"><div class="section-kicker">NEW MISSION</div><span>登记新任务</span></div>
+              <div class="cmd-form-grid">
+                <label>任务名称<input id="cmdTitle" maxlength="40" placeholder="例如：拦截掠夺者信号" required/></label>
+                <label>所属星区<input id="cmdSector" maxlength="20" placeholder="例如：克里边境"/></label>
+                <label>优先级<select id="cmdPriority"><option value="high">紧急</option><option value="normal" selected>常规</option><option value="low">低优先</option></select></label>
+                <label>负责人<select id="cmdAssignee"></select></label>
+              </div>
+              <label class="cmd-desc-label">任务描述<textarea id="cmdDesc" maxlength="180" placeholder="简要说明任务目标与注意事项…"></textarea></label>
+              <button type="submit" class="primary-button"><svg><use href="#i-arrow"/></svg>加入任务序列<svg class="end-icon"><use href="#i-arrow"/></svg></button>
+            </form>
+            <div class="cmd-toolbar">
+              <div class="cmd-filters" id="cmdFilters">
+                <button class="active" data-cmd-filter="all">全部</button>
+                <button data-cmd-filter="pending">待命</button>
+                <button data-cmd-filter="active">执行中</button>
+                <button data-cmd-filter="paused">暂缓</button>
+                <button data-cmd-filter="done">完成</button>
+              </div>
+              <div class="cmd-toolbar-right"><span id="cmdCount"></span><button class="sort-button" id="cmdSort">最近更新 <span>↓</span></button></div>
+            </div>
+            <div class="cmd-task-list" id="cmdTaskList"></div>
+          </div>
+          <aside class="cmd-side">
+            <div class="cmd-card"><div class="section-kicker">MISSION PROGRESS</div><h2>任务完成度</h2><div class="cmd-progress-track"><i id="cmdProgressBar"></i></div><div class="cmd-breakdown" id="cmdStatusBreakdown"></div></div>
+            <div class="cmd-card"><div class="section-kicker">ACTIVITY TIMELINE</div><h2>进度时间线</h2><div class="cmd-timeline" id="cmdTimeline"></div></div>
+            <div class="cmd-card"><div class="section-kicker">EXPORT REPORT</div><h2>导出指挥报告</h2><p>报告由本机数据生成，包含任务清单、状态统计与操作时间线。</p><div class="cmd-export-actions">
+              <button class="primary-button" id="cmdExportHtml"><svg><use href="#i-export"/></svg>导出 HTML 报告</button>
+              <button class="secondary-button" id="cmdExportJson"><svg><use href="#i-download"/></svg>导出 JSON</button>
+              <button class="secondary-button" id="cmdExportMd"><svg><use href="#i-download"/></svg>导出 Markdown</button>
+            </div><button class="text-button" id="cmdReset">恢复初始数据</button></div>
+          </aside>
+        </div>
       </div>
 
       <footer class="footer"><span>MILANO ARCHIVE © 2026</span><span>UNOFFICIAL FAN PROJECT · MADE FOR THE GALAXY</span><span>50% 星爵 · 50% 磁带 · 100% 热爱</span></footer>
