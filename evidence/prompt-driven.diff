@@ -1,0 +1,534 @@
+diff --git a/app.js b/app.js
+index 8940086..00d60c5 100644
+--- a/app.js
++++ b/app.js
+@@ -2,6 +2,7 @@ import { assets, artwork } from './data.js';
+ import { MilanoGameEnhanced as MilanoGame } from './game-next.js';
+ import { initForum, renderForum, setForumQuery, closeForumModal, forumCount } from './forum.js';
+ import { initExtensions, renderExtensionView, recordScore, refreshRadioView, RADIO_PROGRAMS } from './extensions.js';
++import { initCommand, renderCommand } from './command.js';
+ 
+ const $ = (selector, root = document) => root.querySelector(selector);
+ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+@@ -115,7 +116,7 @@ function toggleFavorite(id) {
+ }
+ 
+ function switchView(view) {
+-  if (!['library', 'favorites', 'game', 'forum', 'timeline', 'squad', 'cockpit', 'scores', 'radio', 'export', 'about'].includes(view)) return;
++  if (!['library', 'favorites', 'game', 'forum', 'timeline', 'squad', 'cockpit', 'scores', 'radio', 'export', 'command', 'about'].includes(view)) return;
+   const previousView = activeView;
+   activeView = view;
+   if (view === 'forum' || previousView === 'forum') {
+@@ -124,7 +125,7 @@ function switchView(view) {
+   }
+   $$('.view').forEach(el => el.classList.toggle('active', el.id === `${view}View`));
+   $$('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.view === view));
+-  const labels = { library: '素材打捞舱', favorites: '我的收藏', game: '星爵模拟器', forum: '银河论坛', timeline: '银河时间线', squad: '小队图鉴', cockpit: '驾驶舱导览', scores: '本地战绩榜', radio: '混音带电台', export: '收藏册导出', about: '关于档案' };
++  const labels = { library: '素材打捞舱', favorites: '我的收藏', game: '星爵模拟器', forum: '银河论坛', timeline: '银河时间线', squad: '小队图鉴', cockpit: '驾驶舱导览', scores: '本地战绩榜', radio: '混音带电台', export: '收藏册导出', command: '银河任务指挥中心', about: '关于档案' };
+   $('#breadcrumbCurrent').textContent = labels[view];
+   $('#searchInput').placeholder = view === 'forum' ? '搜索星爵评论、呼号或关键词…' : '搜索装备、场景、音乐…';
+   document.title = `${labels[view]} — MILANO ARCHIVE`;
+@@ -134,6 +135,7 @@ function switchView(view) {
+   if (view === 'favorites') renderFavorites();
+   if (view === 'forum') renderForum();
+   if (view === 'library') renderLibrary();
++  if (view === 'command') renderCommand();
+   renderExtensionView(view);
+ }
+ 
+@@ -653,4 +655,5 @@ initExtensions({
+   getRadioIndex,
+   isRadioPlaying
+ });
++initCommand({ showToast });
+ renderAll();
+diff --git a/command.js b/command.js
+new file mode 100644
+index 0000000..1d7683c
+--- /dev/null
++++ b/command.js
+@@ -0,0 +1,289 @@
++import { SQUAD } from './extensions.js';
++
++const $ = (s, r = document) => r.querySelector(s);
++const $$ = (s, r = document) => [...r.querySelectorAll(s)];
++const esc = (v = '') => String(v).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
++const read = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } };
++const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
++
++const TASK_KEY = 'milano-command-tasks-v1';
++const LOG_KEY = 'milano-command-log-v1';
++
++const STATUS = [
++  { id: 'pending', label: '待命', color: '#859199' },
++  { id: 'active', label: '执行中', color: '#5fd8ff' },
++  { id: 'paused', label: '暂缓', color: '#e7bd75' },
++  { id: 'done', label: '完成', color: '#7fe0a8' }
++];
++const PRIORITY = [
++  { id: 'high', label: '紧急', color: '#f27b50' },
++  { id: 'normal', label: '常规', color: '#b98cff' },
++  { id: 'low', label: '低优先', color: '#7a8b92' }
++];
++
++let tasks = read(TASK_KEY, null);
++let logs = read(LOG_KEY, []);
++let filter = 'all';
++let sortMode = 'newest';
++let ctx = {};
++
++function seed() {
++  const base = Date.now() - 86400000;
++  return [
++    { id: 'm1', title: '回收莫拉格星灵球', desc: '潜入神殿遗址，取回被封存的宇宙灵球，避免落入罗南之手。', status: 'done', priority: 'high', assignee: 'quill', sector: '莫拉格星', createdAt: base, updatedAt: base + 3600000, history: [{ ts: base, text: '任务创建' }, { ts: base + 1800000, text: '状态 → 执行中' }, { ts: base + 3600000, text: '状态 → 完成' }] },
++    { id: 'm2', title: '修复米兰诺号主推进器', desc: '更换左翼矢量喷嘴的能量导管，校准跃迁坐标模块。', status: 'active', priority: 'high', assignee: 'rocket', sector: '米兰诺号', createdAt: base + 7200000, updatedAt: base + 9000000, history: [{ ts: base + 7200000, text: '任务创建' }, { ts: base + 9000000, text: '状态 → 执行中' }] },
++    { id: 'm3', title: '绘制克里边境星图', desc: '整理新星军团巡逻路线，标注潜在封锁区。', status: 'pending', priority: 'normal', assignee: 'nebula', sector: '克里边境', createdAt: base + 10800000, updatedAt: base + 10800000, history: [{ ts: base + 10800000, text: '任务创建' }] },
++    { id: 'm4', title: '整理 Awesome Mix Vol.2', desc: '为返程航段重录磁带 B 面，检查随身听机械按键。', status: 'paused', priority: 'low', assignee: 'quill', sector: '地球', createdAt: base + 14400000, updatedAt: base + 16200000, history: [{ ts: base + 14400000, text: '任务创建' }, { ts: base + 16200000, text: '状态 → 暂缓' }] },
++    { id: 'm5', title: '格鲁特幼苗培育日志', desc: '记录新枝生长速度，调整船舱光照周期。', status: 'active', priority: 'normal', assignee: 'groot', sector: '米兰诺号', createdAt: base + 18000000, updatedAt: base + 19800000, history: [{ ts: base + 18000000, text: '任务创建' }, { ts: base + 19800000, text: '状态 → 执行中' }] }
++  ];
++}
++
++if (!Array.isArray(tasks)) {
++  tasks = seed();
++  write(TASK_KEY, tasks);
++  logs = tasks.flatMap(t => t.history.map(h => ({ ts: h.ts, task: t.title, text: h.text }))).sort((a, b) => a.ts - b.ts);
++  write(LOG_KEY, logs);
++}
++
++const statusOf = id => STATUS.find(s => s.id === id) || STATUS[0];
++const priorityOf = id => PRIORITY.find(p => p.id === id) || PRIORITY[1];
++const memberOf = id => SQUAD.find(m => m.id === id);
++const fmtTime = ts => {
++  const d = new Date(ts);
++  return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
++};
++
++function persist() {
++  const ok = write(TASK_KEY, tasks) && write(LOG_KEY, logs);
++  if (!ok) ctx.showToast?.('本地存储写入失败');
++  return ok;
++}
++
++function log(task, text) {
++  logs.push({ ts: Date.now(), task, text });
++  if (logs.length > 200) logs = logs.slice(-200);
++}
++
++function renderStats() {
++  const total = tasks.length;
++  const done = tasks.filter(t => t.status === 'done').length;
++  const active = tasks.filter(t => t.status === 'active').length;
++  const rate = total ? Math.round(done / total * 100) : 0;
++  $('#cmdStats').innerHTML = [
++    { label: '任务总数', value: String(total).padStart(2, '0'), tone: 'neutral' },
++    { label: '执行中', value: String(active).padStart(2, '0'), tone: 'blue' },
++    { label: '已完成', value: String(done).padStart(2, '0'), tone: 'green' },
++    { label: '完成率', value: `${rate}%`, tone: 'orange' }
++  ].map(s => `<div class="cmd-stat ${s.tone}"><span>${s.label}</span><strong>${s.value}</strong></div>`).join('');
++  $('#cmdProgressBar').style.width = `${rate}%`;
++  const counts = STATUS.map(s => ({ ...s, n: tasks.filter(t => t.status === s.id).length })).filter(s => s.n);
++  $('#cmdStatusBreakdown').innerHTML = counts.length
++    ? counts.map(s => `<div class="cmd-break-row"><i style="background:${s.color}"></i><span>${s.label}</span><b>${s.n}</b></div>`).join('')
++    : '<div class="cmd-break-empty">暂无任务</div>';
++}
++
++function visibleTasks() {
++  let list = filter === 'all' ? [...tasks] : tasks.filter(t => t.status === filter);
++  const pw = { high: 0, normal: 1, low: 2 };
++  if (sortMode === 'priority') list.sort((a, b) => pw[a.priority] - pw[b.priority] || b.updatedAt - a.updatedAt);
++  else if (sortMode === 'assignee') list.sort((a, b) => (a.assignee || 'zz').localeCompare(b.assignee || 'zz') || b.updatedAt - a.updatedAt);
++  else list.sort((a, b) => b.updatedAt - a.updatedAt);
++  return list;
++}
++
++function renderList() {
++  const list = visibleTasks();
++  $$('#cmdFilters button').forEach(b => b.classList.toggle('active', b.dataset.cmdFilter === filter));
++  $('#cmdSort').textContent = sortMode === 'priority' ? '优先级排序' : sortMode === 'assignee' ? '按负责人' : '最近更新';
++  $('#cmdCount').textContent = `${list.length} / ${tasks.length} 项任务`;
++  if (!list.length) {
++    $('#cmdTaskList').innerHTML = '<div class="cmd-empty"><div class="empty-orbit">✦</div><h3>这片星域暂无任务</h3><p>切换筛选条件，或在上方新建一条任务。</p></div>';
++    return;
++  }
++  $('#cmdTaskList').innerHTML = list.map(t => {
++    const s = statusOf(t.status), p = priorityOf(t.priority), m = memberOf(t.assignee);
++    return `<article class="cmd-task ${t.status === 'done' ? 'is-done' : ''}" data-cmd-id="${esc(t.id)}" style="--task-color:${s.color}">
++      <div class="cmd-task-head">
++        <span class="cmd-priority" style="--p-color:${p.color}"><i></i>${p.label}</span>
++        <span class="cmd-sector">${esc(t.sector || '未指定星区')}</span>
++        <span class="cmd-updated">${fmtTime(t.updatedAt)}</span>
++      </div>
++      <h3>${esc(t.title)}</h3>
++      <p class="cmd-desc">${esc(t.desc || '暂无任务描述')}</p>
++      <div class="cmd-history">${(t.history || []).slice(-3).map(h => `<span><i></i>${fmtTime(h.ts)} ${esc(h.text)}</span>`).join('')}</div>
++      <div class="cmd-task-foot">
++        <label class="cmd-field"><span>负责人</span><select data-cmd-assignee="${esc(t.id)}">
++          <option value="">未分配</option>
++          ${SQUAD.map(x => `<option value="${x.id}" ${x.id === t.assignee ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}
++        </select></label>
++        <label class="cmd-field"><span>状态</span><select data-cmd-status="${esc(t.id)}">
++          ${STATUS.map(x => `<option value="${x.id}" ${x.id === t.status ? 'selected' : ''}>${x.label}</option>`).join('')}
++        </select></label>
++        <button class="cmd-status-chip" data-cmd-cycle="${esc(t.id)}" title="快捷切换到下一状态">${s.label}</button>
++        <button class="cmd-delete" data-cmd-delete="${esc(t.id)}" aria-label="删除任务"><svg><use href="#i-trash"/></svg></button>
++      </div>
++      ${m ? `<div class="cmd-assignee-tag" style="--m-color:${m.color}">${esc(m.name)} · ${esc(m.role)}</div>` : ''}
++    </article>`;
++  }).join('');
++}
++
++function renderTimeline() {
++  const list = [...logs].sort((a, b) => b.ts - a.ts).slice(0, 24);
++  $('#cmdTimeline').innerHTML = list.length
++    ? list.map(e => `<div class="cmd-log"><i></i><div><span>${fmtTime(e.ts)}</span><b>${esc(e.task)}</b><p>${esc(e.text)}</p></div></div>`).join('')
++    : '<div class="cmd-break-empty">还没有操作记录</div>';
++}
++
++function renderAll() { renderStats(); renderList(); renderTimeline(); }
++
++function download(filename, content, type) {
++  const blob = new Blob([content], { type });
++  const url = URL.createObjectURL(blob);
++  const a = document.createElement('a');
++  a.href = url; a.download = filename; a.click();
++  setTimeout(() => URL.revokeObjectURL(url), 1000);
++}
++
++function reportData() {
++  const total = tasks.length, done = tasks.filter(t => t.status === 'done').length;
++  return {
++    app: 'MILANO ARCHIVE · 银河任务指挥中心',
++    exportedAt: new Date().toISOString(),
++    total, done, active: tasks.filter(t => t.status === 'active').length,
++    pending: tasks.filter(t => t.status === 'pending').length,
++    paused: tasks.filter(t => t.status === 'paused').length,
++    rate: total ? Math.round(done / total * 100) : 0,
++    tasks: tasks.map(t => ({ ...t, statusLabel: statusOf(t.status).label, priorityLabel: priorityOf(t.priority).label, assigneeName: memberOf(t.assignee)?.name || '未分配' })),
++    logs
++  };
++}
++
++function exportHtml() {
++  const d = reportData();
++  const rows = d.tasks.map(t => `<tr><td>${esc(t.title)}</td><td>${esc(t.statusLabel)}</td><td>${esc(t.priorityLabel)}</td><td>${esc(t.assigneeName)}</td><td>${esc(t.sector || '')}</td><td>${esc(t.desc || '')}</td></tr>`).join('');
++  const logRows = [...logs].sort((a, b) => b.ts - a.ts).slice(0, 40).map(e => `<tr><td>${fmtTime(e.ts)}</td><td>${esc(e.task)}</td><td>${esc(e.text)}</td></tr>`).join('');
++  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>银河任务指挥报告</title><style>body{background:#0b1116;color:#e9e7de;font-family:system-ui,sans-serif;margin:0;padding:40px}h1{color:#f27b50}h2{margin-top:36px;font-size:18px;color:#cdd5cf;border-bottom:1px solid #29343b;padding-bottom:8px}p{color:#859199;font-size:12px}.cards{display:flex;gap:14px;margin:20px 0}.cards div{background:#111a21;border:1px solid #29343b;padding:16px 22px;min-width:110px}.cards strong{display:block;font-size:26px;color:#fff}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:14px}th,td{text-align:left;padding:9px;border-bottom:1px solid #29343b}th{color:#f27b50}footer{margin-top:36px;color:#56646c;font-size:11px}</style></head><body>
++<h1>银河任务指挥报告</h1><p>MILANO ARCHIVE · 非官方粉丝项目 · 导出时间 ${new Date().toLocaleString('zh-CN')}</p>
++<div class="cards"><div>任务总数<strong>${d.total}</strong></div><div>执行中<strong>${d.active}</strong></div><div>已完成<strong>${d.done}</strong></div><div>完成率<strong>${d.rate}%</strong></div></div>
++<h2>任务清单</h2><table><thead><tr><th>任务</th><th>状态</th><th>优先级</th><th>负责人</th><th>星区</th><th>描述</th></tr></thead><tbody>${rows}</tbody></table>
++<h2>操作时间线（最近 40 条）</h2><table><thead><tr><th>时间</th><th>任务</th><th>事件</th></tr></thead><tbody>${logRows}</tbody></table>
++<footer>本报告由本地数据生成，未上传至任何服务器。</footer></body></html>`;
++  download('galaxy-command-report.html', html, 'text/html;charset=utf-8');
++  ctx.showToast?.('HTML 指挥报告已导出');
++}
++
++function exportJson() {
++  download('galaxy-command-report.json', JSON.stringify(reportData(), null, 2), 'application/json;charset=utf-8');
++  ctx.showToast?.('JSON 数据已导出');
++}
++
++function exportMarkdown() {
++  const d = reportData();
++  const lines = [
++    '# 银河任务指挥报告', '', `- 导出时间：${new Date().toLocaleString('zh-CN')}`,
++    `- 任务总数：${d.total}　执行中：${d.active}　已完成：${d.done}　完成率：${d.rate}%`, '',
++    '## 任务清单', '', '| 任务 | 状态 | 优先级 | 负责人 | 星区 |', '| --- | --- | --- | --- | --- |',
++    ...d.tasks.map(t => `| ${t.title} | ${t.statusLabel} | ${t.priorityLabel} | ${t.assigneeName} | ${t.sector || '-'} |`),
++    '', '## 操作时间线', '',
++    ...[...logs].sort((a, b) => b.ts - a.ts).slice(0, 40).map(e => `- ${fmtTime(e.ts)}　**${e.task}**　${e.text}`),
++    '', '> MILANO ARCHIVE 非官方粉丝项目 · 本地数据导出'
++  ];
++  download('galaxy-command-report.md', lines.join('\n'), 'text/markdown;charset=utf-8');
++  ctx.showToast?.('Markdown 报告已导出');
++}
++
++function changeStatus(id, next, source) {
++  const t = tasks.find(x => x.id === id);
++  if (!t || t.status === next) return;
++  const old = statusOf(t.status).label;
++  t.status = next; t.updatedAt = Date.now();
++  t.history.push({ ts: t.updatedAt, text: `状态 → ${statusOf(next).label}` });
++  log(t.title, `状态由「${old}」→「${statusOf(next).label}」${source}`);
++  persist(); renderAll();
++}
++
++function bind() {
++  $('#cmdForm').addEventListener('submit', e => {
++    e.preventDefault();
++    const title = $('#cmdTitle').value.trim();
++    if (!title) { ctx.showToast?.('请填写任务名称'); return; }
++    const now = Date.now();
++    const t = {
++      id: `m${now}-${Math.random().toString(36).slice(2, 6)}`,
++      title, desc: $('#cmdDesc').value.trim(),
++      priority: $('#cmdPriority').value, assignee: $('#cmdAssignee').value,
++      sector: $('#cmdSector').value.trim() || '未指定星区',
++      status: 'pending', createdAt: now, updatedAt: now,
++      history: [{ ts: now, text: '任务创建' }]
++    };
++    tasks.unshift(t);
++    log(title, '新建任务');
++    persist(); renderAll();
++    $('#cmdForm').reset();
++    ctx.showToast?.(`任务「${title}」已加入指挥中心`);
++  });
++  $('#cmdFilters').addEventListener('click', e => {
++    const b = e.target.closest('[data-cmd-filter]');
++    if (!b) return;
++    filter = b.dataset.cmdFilter; renderList();
++  });
++  $('#cmdSort').addEventListener('click', () => {
++    sortMode = sortMode === 'newest' ? 'priority' : sortMode === 'priority' ? 'assignee' : 'newest';
++    renderList();
++  });
++  $('#cmdTaskList').addEventListener('click', e => {
++    const del = e.target.closest('[data-cmd-delete]');
++    if (del) {
++      const id = del.dataset.cmdDelete;
++      const t = tasks.find(x => x.id === id);
++      if (!t || !window.confirm(`确定删除任务「${t.title}」？`)) return;
++      tasks = tasks.filter(x => x.id !== id);
++      log(t.title, '任务删除');
++      persist(); renderAll();
++      ctx.showToast?.('任务已删除');
++      return;
++    }
++    const cyc = e.target.closest('[data-cmd-cycle]');
++    if (cyc) {
++      const t = tasks.find(x => x.id === cyc.dataset.cmdCycle);
++      if (!t) return;
++      const i = STATUS.findIndex(s => s.id === t.status);
++      changeStatus(t.id, STATUS[(i + 1) % STATUS.length].id, '（快捷切换）');
++      return;
++    }
++  });
++  $('#cmdTaskList').addEventListener('change', e => {
++    const st = e.target.closest('[data-cmd-status]');
++    if (st) { changeStatus(st.dataset.cmdStatus, st.value, ''); return; }
++    const as = e.target.closest('[data-cmd-assignee]');
++    if (as) {
++      const t = tasks.find(x => x.id === as.dataset.cmdAssignee);
++      if (!t || t.assignee === as.value) return;
++      t.assignee = as.value; t.updatedAt = Date.now();
++      const name = memberOf(as.value)?.name || '未分配';
++      t.history.push({ ts: t.updatedAt, text: `负责人 → ${name}` });
++      log(t.title, `负责人变更为「${name}」`);
++      persist(); renderAll();
++    }
++  });
++  $('#cmdExportHtml').addEventListener('click', exportHtml);
++  $('#cmdExportJson').addEventListener('click', exportJson);
++  $('#cmdExportMd').addEventListener('click', exportMarkdown);
++  $('#cmdReset').addEventListener('click', () => {
++    if (!window.confirm('确定清空所有任务与操作记录，恢复为初始示例数据？')) return;
++    tasks = seed();
++    logs = tasks.flatMap(t => t.history.map(h => ({ ts: h.ts, task: t.title, text: h.text }))).sort((a, b) => a.ts - b.ts);
++    filter = 'all'; sortMode = 'newest';
++    persist(); renderAll();
++    ctx.showToast?.('已恢复初始任务数据');
++  });
++}
++
++export function renderCommand() { renderAll(); }
++
++export function initCommand(context) {
++  ctx = context;
++  $('#cmdAssignee').innerHTML = '<option value="">未分配</option>' + SQUAD.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
++  bind();
++  renderAll();
++}
+diff --git a/extensions.js b/extensions.js
+index cfeb6f1..9995f20 100644
+--- a/extensions.js
++++ b/extensions.js
+@@ -233,4 +233,4 @@ export function initExtensions(context) {
+   renderExport();
+ }
+ 
+-export { recordScore, RADIO_PROGRAMS };
++export { recordScore, RADIO_PROGRAMS, SQUAD };
+diff --git a/index.html b/index.html
+index 9bac182..2341d5b 100644
+--- a/index.html
++++ b/index.html
+@@ -45,6 +45,7 @@
+     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4M12 14v4M8 21h8M10 18h4"/></symbol>
+     <symbol id="i-radio" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M7 13h7M7 17h10M17 10h.01M5 6 18 2"/></symbol>
+     <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
++    <symbol id="i-command" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M6.5 13h1M6.5 17h1M12.5 13h5M12.5 17h3"/></symbol>
+   </svg>
+ 
+   <div class="cosmos-layer" aria-hidden="true">
+@@ -72,6 +73,7 @@
+         <button class="nav-item nav-extra" data-view="scores"><svg><use href="#i-trophy"/></svg><span>本地战绩榜</span></button>
+         <button class="nav-item nav-extra" data-view="radio"><svg><use href="#i-radio"/></svg><span>混音带电台</span></button>
+         <button class="nav-item nav-extra" data-view="export"><svg><use href="#i-export"/></svg><span>收藏册导出</span></button>
++        <button class="nav-item nav-extra nav-command" data-view="command"><svg><use href="#i-command"/></svg><span>银河任务指挥中心</span></button>
+         <button class="nav-item" data-view="about"><svg><use href="#i-info"/></svg><span>关于档案</span></button>
+       </nav>
+ 
+@@ -303,6 +305,46 @@
+         <div class="export-layout"><div class="export-preview"><div class="section-kicker">PREVIEW</div><div id="exportPreview"></div></div><div class="export-panel"><div class="section-kicker">EXPORT FORMAT</div><h2 id="exportCount">0 份素材</h2><p>导出的文件保存在你的下载目录，不会发送到任何服务器。</p><div class="export-actions"><button class="primary-button" id="exportHtml"><svg><use href="#i-export"/></svg>导出 HTML 收藏册</button><button class="secondary-button" id="exportJson"><svg><use href="#i-download"/></svg>导出 JSON 备份</button></div><div class="export-note">收藏册中包含收藏素材的标题、插画、描述与标签，全部为粉丝学习用途的原创示意内容。</div></div></div>
+       </div>
+ 
++      <div class="view" id="commandView">
++        <section class="ext-hero"><div class="eyebrow"><span>GALACTIC COMMAND CENTER</span><i></i> 银河任务指挥中心</div><h1>把整片星河，<br/><em>装进一块指挥屏。</em></h1><p>登记任务、切换状态、分配小队成员，所有操作都会记入进度时间线并保存在本机；随时导出 HTML / JSON / Markdown 指挥报告。</p></section>
++        <div class="cmd-stats" id="cmdStats"></div>
++        <div class="cmd-layout">
++          <div class="cmd-main">
++            <form class="cmd-form" id="cmdForm">
++              <div class="cmd-form-head"><div class="section-kicker">NEW MISSION</div><span>登记新任务</span></div>
++              <div class="cmd-form-grid">
++                <label>任务名称<input id="cmdTitle" maxlength="40" placeholder="例如：拦截掠夺者信号" required/></label>
++                <label>所属星区<input id="cmdSector" maxlength="20" placeholder="例如：克里边境"/></label>
++                <label>优先级<select id="cmdPriority"><option value="high">紧急</option><option value="normal" selected>常规</option><option value="low">低优先</option></select></label>
++                <label>负责人<select id="cmdAssignee"></select></label>
++              </div>
++              <label class="cmd-desc-label">任务描述<textarea id="cmdDesc" maxlength="180" placeholder="简要说明任务目标与注意事项…"></textarea></label>
++              <button type="submit" class="primary-button"><svg><use href="#i-arrow"/></svg>加入任务序列<svg class="end-icon"><use href="#i-arrow"/></svg></button>
++            </form>
++            <div class="cmd-toolbar">
++              <div class="cmd-filters" id="cmdFilters">
++                <button class="active" data-cmd-filter="all">全部</button>
++                <button data-cmd-filter="pending">待命</button>
++                <button data-cmd-filter="active">执行中</button>
++                <button data-cmd-filter="paused">暂缓</button>
++                <button data-cmd-filter="done">完成</button>
++              </div>
++              <div class="cmd-toolbar-right"><span id="cmdCount"></span><button class="sort-button" id="cmdSort">最近更新 <span>↓</span></button></div>
++            </div>
++            <div class="cmd-task-list" id="cmdTaskList"></div>
++          </div>
++          <aside class="cmd-side">
++            <div class="cmd-card"><div class="section-kicker">MISSION PROGRESS</div><h2>任务完成度</h2><div class="cmd-progress-track"><i id="cmdProgressBar"></i></div><div class="cmd-breakdown" id="cmdStatusBreakdown"></div></div>
++            <div class="cmd-card"><div class="section-kicker">ACTIVITY TIMELINE</div><h2>进度时间线</h2><div class="cmd-timeline" id="cmdTimeline"></div></div>
++            <div class="cmd-card"><div class="section-kicker">EXPORT REPORT</div><h2>导出指挥报告</h2><p>报告由本机数据生成，包含任务清单、状态统计与操作时间线。</p><div class="cmd-export-actions">
++              <button class="primary-button" id="cmdExportHtml"><svg><use href="#i-export"/></svg>导出 HTML 报告</button>
++              <button class="secondary-button" id="cmdExportJson"><svg><use href="#i-download"/></svg>导出 JSON</button>
++              <button class="secondary-button" id="cmdExportMd"><svg><use href="#i-download"/></svg>导出 Markdown</button>
++            </div><button class="text-button" id="cmdReset">恢复初始数据</button></div>
++          </aside>
++        </div>
++      </div>
++
+       <footer class="footer"><span>MILANO ARCHIVE © 2026</span><span>UNOFFICIAL FAN PROJECT · MADE FOR THE GALAXY</span><span>50% 星爵 · 50% 磁带 · 100% 热爱</span></footer>
+     </main>
+   </div>
+diff --git a/styles.css b/styles.css
+index 0f36e84..e4ec5f8 100644
+--- a/styles.css
++++ b/styles.css
+@@ -378,6 +378,8 @@ kbd { font-family: var(--mono); }
+ .nav-item[data-view="scores"] { --nav-accent: #e7bd75; }
+ .nav-item[data-view="radio"] { --nav-accent: #b98cff; }
+ .nav-item[data-view="export"] { --nav-accent: #7fe0a8; }
++.nav-item[data-view="command"] { --nav-accent: #ffb45c; }
++.nav-command span { font-size: 11.5px; }
+ 
+ /* ===== 扩展板块通用 ===== */
+ .ext-hero { padding: 50px 0 32px; border-bottom: 1px solid #2a353c; margin-bottom: 28px; }
+@@ -491,6 +493,80 @@ kbd { font-family: var(--mono); }
+ .export-panel > p { color: #8b9a9f; font-size: 11px; line-height: 1.9; }
+ .export-actions { display: grid; gap: 10px; margin-top: 22px; }
+ 
++/* 银河任务指挥中心 */
++.cmd-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
++.cmd-stat { border: 1px solid #2d393f; background: #111a20; padding: 18px 20px; position: relative; overflow: hidden; }
++.cmd-stat::after { content: ''; position: absolute; right: -18px; top: -18px; width: 60px; height: 60px; border-radius: 50%; background: #ffffff06; }
++.cmd-stat > span { display: block; color: #6f7f86; font: 400 9px/1 var(--mono); letter-spacing: 1px; }
++.cmd-stat strong { display: block; font: 700 34px/1 var(--display); color: #e9e7de; margin-top: 12px; }
++.cmd-stat.blue strong { color: #5fd8ff; }
++.cmd-stat.green strong { color: #7fe0a8; }
++.cmd-stat.orange strong { color: var(--orange); }
++.cmd-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 22px; align-items: start; }
++.cmd-form { border: 1px solid #2d393f; background: #111a20; padding: 22px; margin-bottom: 20px; }
++.cmd-form-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
++.cmd-form-head > span { font: 600 16px/1 var(--display); }
++.cmd-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
++.cmd-form label, .cmd-field { display: block; color: #8b9a9f; font-size: 10px; }
++.cmd-form input, .cmd-form select, .cmd-form textarea, .cmd-field select { display: block; width: 100%; margin-top: 7px; height: 38px; background: #0d161c; border: 1px solid #35434a; color: #d7dcd6; padding: 0 10px; outline: none; font-size: 11px; font-family: var(--sans); }
++.cmd-form textarea { height: 66px; padding: 9px 10px; resize: vertical; }
++.cmd-form input:focus, .cmd-form select:focus, .cmd-form textarea:focus, .cmd-field select:focus { border-color: var(--orange); }
++.cmd-desc-label { margin: 14px 0 16px; }
++.cmd-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
++.cmd-filters { display: flex; gap: 7px; flex-wrap: wrap; }
++.cmd-filters button { border: 1px solid #35434a; background: transparent; color: #8fa0a5; font: 400 10px/1 var(--mono); padding: 9px 13px; cursor: pointer; }
++.cmd-filters button:hover, .cmd-filters button.active { border-color: var(--orange); color: var(--orange); background: #f27b500d; }
++.cmd-toolbar-right { display: flex; align-items: center; gap: 14px; }
++.cmd-toolbar-right > span { color: #6f7f86; font: 400 9px/1 var(--mono); }
++.cmd-task-list { display: grid; gap: 13px; }
++.cmd-task { --task-color: #859199; border: 1px solid #2d393f; background: #111a20; padding: 18px 20px; border-left: 3px solid var(--task-color); }
++.cmd-task.is-done { opacity: .72; }
++.cmd-task-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
++.cmd-priority { --p-color: #b98cff; display: inline-flex; align-items: center; gap: 6px; color: var(--p-color); font: 400 9px/1 var(--mono); }
++.cmd-priority i { width: 7px; height: 7px; border-radius: 50%; background: var(--p-color); }
++.cmd-sector { color: #9fb0b5; font: 400 9px/1 var(--mono); border: 1px solid #35434a; padding: 4px 8px; }
++.cmd-updated { margin-left: auto; color: #5f6f77; font: 400 9px/1 var(--mono); }
++.cmd-task h3 { font: 700 21px/1.2 var(--display); margin: 12px 0 7px; }
++.cmd-task.is-done h3 { text-decoration: line-through; text-decoration-color: #7fe0a8; }
++.cmd-desc { color: #7f8e94; font-size: 10px; line-height: 1.7; margin: 0; }
++.cmd-history { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px dashed #2b363d; }
++.cmd-history span { display: inline-flex; align-items: center; gap: 6px; color: #66777e; font: 400 8px/1 var(--mono); }
++.cmd-history i { width: 5px; height: 5px; border-radius: 50%; background: var(--task-color); }
++.cmd-task-foot { display: flex; align-items: flex-end; gap: 12px; margin-top: 15px; flex-wrap: wrap; }
++.cmd-field { min-width: 120px; }
++.cmd-field select { height: 32px; margin-top: 5px; }
++.cmd-status-chip { height: 32px; border: 1px solid var(--task-color); background: transparent; color: var(--task-color); font: 400 10px/1 var(--mono); padding: 0 12px; cursor: pointer; }
++.cmd-status-chip:hover { background: #ffffff0a; }
++.cmd-delete { margin-left: auto; height: 32px; width: 32px; display: grid; place-items: center; border: 1px solid #3a474d; background: transparent; color: #7a8b92; cursor: pointer; }
++.cmd-delete:hover { color: #ff8b6b; border-color: #ff8b6b; }
++.cmd-delete svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
++.cmd-assignee-tag { --m-color: #859199; display: inline-block; margin-top: 12px; color: var(--m-color); font: 400 9px/1 var(--mono); border-left: 2px solid var(--m-color); padding-left: 8px; }
++.cmd-empty { text-align: center; padding: 60px 20px; border: 1px dashed #2d393f; }
++.cmd-empty .empty-orbit { font-size: 32px; color: var(--orange); }
++.cmd-empty h3 { font: 600 22px/1 var(--display); margin: 14px 0 8px; }
++.cmd-empty p { color: #7f8e94; font-size: 11px; }
++.cmd-side { display: grid; gap: 16px; }
++.cmd-card { border: 1px solid #2d393f; background: #111a20; padding: 20px; }
++.cmd-card h2 { font: 700 22px/1 var(--display); margin: 12px 0 14px; }
++.cmd-card > p { color: #7f8e94; font-size: 10px; line-height: 1.8; }
++.cmd-progress-track { height: 8px; background: #0d161c; border: 1px solid #2f3a41; }
++.cmd-progress-track i { display: block; height: 100%; background: linear-gradient(90deg, #f27b50, #7fe0a8); transition: width .3s; }
++.cmd-breakdown { margin-top: 16px; }
++.cmd-break-row { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-bottom: 1px solid #253037; font-size: 10px; color: #9aa8ac; }
++.cmd-break-row:last-child { border-bottom: 0; }
++.cmd-break-row i { width: 8px; height: 8px; border-radius: 50%; }
++.cmd-break-row b { margin-left: auto; font: 700 12px/1 var(--mono); color: #d7dcd6; }
++.cmd-break-empty { color: #5f6f77; font-size: 10px; text-align: center; padding: 14px; }
++.cmd-timeline { max-height: 320px; overflow-y: auto; }
++.cmd-log { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid #253037; }
++.cmd-log > i { flex: none; width: 7px; height: 7px; margin-top: 4px; border-radius: 50%; background: var(--orange); }
++.cmd-log > div { min-width: 0; }
++.cmd-log span { color: #5f6f77; font: 400 8px/1 var(--mono); }
++.cmd-log b { display: block; color: #cdd5cf; font-size: 10px; font-weight: 600; margin: 3px 0; }
++.cmd-log p { color: #7f8e94; font-size: 9px; margin: 0; }
++.cmd-export-actions { display: grid; gap: 9px; margin-top: 16px; }
++.cmd-card .text-button { margin-top: 14px; }
++
+ @media (min-width: 1550px) {
+   :root { --sidebar: 240px; }
+   .view { padding-left: 45px; padding-right: 45px; }
+@@ -514,6 +590,8 @@ kbd { font-family: var(--mono); }
+   .console-bottom { gap: 15px; }
+   .console-bottom > div { gap: 4px; }
+   .squad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++  .cmd-layout { grid-template-columns: 1fr; }
++  .cmd-side { grid-template-columns: repeat(2, 1fr); }
+ }
+ @media (max-width: 900px) {
+   :root { --sidebar: 76px; }
+@@ -630,6 +708,14 @@ kbd { font-family: var(--mono); }
+   .scores-head, .scores-row { grid-template-columns: 40px 60px 1fr 62px; gap: 8px; padding: 12px; }
+   .scores-head span:nth-child(4), .scores-row > span:nth-child(4) { display: none; }
+   .export-preview-grid { grid-template-columns: repeat(2, 1fr); }
++  .cmd-stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
++  .cmd-stat { padding: 14px; }
++  .cmd-stat strong { font-size: 27px; }
++  .cmd-side { grid-template-columns: 1fr; }
++  .cmd-form { padding: 16px; }
++  .cmd-form-grid { grid-template-columns: 1fr; }
++  .cmd-task { padding: 15px; }
++  .cmd-toolbar-right { width: 100%; justify-content: space-between; }
+   .footer { flex-direction: column; align-items: flex-start; padding: 22px 0; }
+   .footer span:nth-child(2) { display: none; }
+   .modal-backdrop, .upload-modal-backdrop { padding: 14px; }

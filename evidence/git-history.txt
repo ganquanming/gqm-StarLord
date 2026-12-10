@@ -1,0 +1,7 @@
+4934fce (HEAD -> main, tag: doc-driven) feat(doc-driven): 依据架构文档实现银河任务指挥中心
+c10398a docs:银河任务指挥中心需求规格、架构与接口设计(文档驱动第一步)
+c989a58 chore: 回退到 baseline-ddd，切换文档驱动开发
+349e2c8 (tag: prompt-driven) feat(prompt-driven): 直接按 Prompt 实现银河任务指挥中心
+2abf47a (tag: v2.1.0, tag: baseline-ddd, origin/main, origin/HEAD) feat: v2.1.0 扩展档案板块、卡魔拉投影移除与体验优化
+52c5119 (tag: v2.0.0) feat: v2 手套细节、星爵双技能、磁带音频与银河特效
+d1ea26d feat: 星爵素材库、银河论坛与无限泰坦 Boss 模拟器
