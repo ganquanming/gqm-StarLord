@@ -2,6 +2,7 @@ import { assets, artwork } from './data.js';
 import { MilanoGameEnhanced as MilanoGame } from './game-next.js';
 import { initForum, renderForum, setForumQuery, closeForumModal, forumCount } from './forum.js';
 import { initExtensions, renderExtensionView, recordScore, refreshRadioView, RADIO_PROGRAMS } from './extensions.js';
+import { initCommand, renderCommand } from './command.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -115,7 +116,7 @@ function toggleFavorite(id) {
 }
 
 function switchView(view) {
-  if (!['library', 'favorites', 'game', 'forum', 'timeline', 'squad', 'cockpit', 'scores', 'radio', 'export', 'about'].includes(view)) return;
+  if (!['library', 'favorites', 'game', 'forum', 'timeline', 'squad', 'cockpit', 'scores', 'radio', 'export', 'command', 'about'].includes(view)) return;
   const previousView = activeView;
   activeView = view;
   if (view === 'forum' || previousView === 'forum') {
@@ -124,7 +125,7 @@ function switchView(view) {
   }
   $$('.view').forEach(el => el.classList.toggle('active', el.id === `${view}View`));
   $$('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.view === view));
-  const labels = { library: '素材打捞舱', favorites: '我的收藏', game: '星爵模拟器', forum: '银河论坛', timeline: '银河时间线', squad: '小队图鉴', cockpit: '驾驶舱导览', scores: '本地战绩榜', radio: '混音带电台', export: '收藏册导出', about: '关于档案' };
+  const labels = { library: '素材打捞舱', favorites: '我的收藏', game: '星爵模拟器', forum: '银河论坛', timeline: '银河时间线', squad: '小队图鉴', cockpit: '驾驶舱导览', scores: '本地战绩榜', radio: '混音带电台', export: '收藏册导出', command: '银河任务指挥中心', about: '关于档案' };
   $('#breadcrumbCurrent').textContent = labels[view];
   $('#searchInput').placeholder = view === 'forum' ? '搜索星爵评论、呼号或关键词…' : '搜索装备、场景、音乐…';
   document.title = `${labels[view]} — MILANO ARCHIVE`;
@@ -134,6 +135,7 @@ function switchView(view) {
   if (view === 'favorites') renderFavorites();
   if (view === 'forum') renderForum();
   if (view === 'library') renderLibrary();
+  if (view === 'command') renderCommand();
   renderExtensionView(view);
 }
 
@@ -645,6 +647,7 @@ document.addEventListener('keydown', event => {
 });
 
 initForum({ showToast });
+initCommand({ showToast });
 initExtensions({
   showToast,
   switchView,
